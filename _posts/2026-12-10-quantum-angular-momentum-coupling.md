@@ -9,9 +9,9 @@ math: true
 last_modified_at: 2026-12-10
 ---
 
-# 角动量耦合：博士面试核心知识点
+# 角动量耦合：从总角动量到单态与三重态
 
-参考 Griffiths《量子力学》第 4.4.3 节角动量合成的知识框架，以下仅整理需要记住的结论和可能的面试问题，不展开数学推导。
+参考 Griffiths《量子力学》第 4.4.3 节，重点理解角动量合成规则、总角动量本征态及两种表象之间的关系。
 
 ## 一、什么是角动量耦合？
 
@@ -39,11 +39,19 @@ last_modified_at: 2026-12-10
 
 <div class="math-display" markdown="0">
 \[
-\boxed{\begin{aligned}
-j&=|j_1-j_2|,\ |j_1-j_2|+1,\ldots,j_1+j_2,\\
-m&=m_1+m_2,\\
-m&=-j,-j+1,\ldots,j.
-\end{aligned}}
+\boxed{j=\lvert j_1-j_2\rvert,\ \lvert j_1-j_2\rvert+1,\ldots,j_1+j_2}
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\boxed{m=m_1+m_2}
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\boxed{m=-j,-j+1,\ldots,j}
 \]
 </div>
 
@@ -51,32 +59,43 @@ m&=-j,-j+1,\ldots,j.
 
 <div class="math-display" markdown="0">
 \[
-\begin{aligned}
-\hat J^2|j,m\rangle&=\hbar^2j(j+1)|j,m\rangle,\\
-\hat J_z|j,m\rangle&=m\hbar|j,m\rangle.
-\end{aligned}
+\hat J^2\lvert j,m\rangle=\hbar^2j(j+1)\lvert j,m\rangle
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\hat J_z\lvert j,m\rangle=m\hbar\lvert j,m\rangle
 \]
 </div>
 
 **需要记住：** 总角量子数不一定等于两个角量子数之和；总磁量子数等于组成该态的非耦合基矢的磁量子数之和。每个给定的 j 对应 2j+1 个磁量子数。
 
-例如，轨道角量子数 l=1、自旋量子数 s=1/2 时，总角量子数 j 可以为 1/2 或 3/2。
+例如，轨道角量子数 l=1、自旋量子数 s=1/2 时，总角量子数 j 可以为 1/2 或 3/2，分别对应 2 个和 4 个态，合成前后总态数均为 6。
 
 ---
 
 ## 三、什么是单态与三重态？
 
-两个自旋均为 1/2 的粒子合成后，总自旋量子数 S 可以为 0 或 1。
+两个自旋均为 1/2 的粒子合成后，总自旋量子数 S 可以为 0 或 1；总自旋平方的本征值分别为 0 和 2ℏ²。
 
 **三重态（Triplet）：** S=1，三个对称自旋态。
 
 <div class="math-display" markdown="0">
 \[
-\begin{aligned}
-|1,1\rangle&=|\uparrow\uparrow\rangle,\\
-|1,0\rangle&=\frac{|\uparrow\downarrow\rangle+|\downarrow\uparrow\rangle}{\sqrt{2}},\\
-|1,-1\rangle&=|\downarrow\downarrow\rangle.
-\end{aligned}
+\lvert 1,1\rangle=\lvert \uparrow\uparrow\rangle
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\lvert 1,0\rangle=\frac{\lvert \uparrow\downarrow\rangle+\lvert \downarrow\uparrow\rangle}{\sqrt{2}}
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\lvert 1,-1\rangle=\lvert \downarrow\downarrow\rangle
 \]
 </div>
 
@@ -84,7 +103,7 @@ m&=-j,-j+1,\ldots,j.
 
 <div class="math-display" markdown="0">
 \[
-|0,0\rangle=\frac{|\uparrow\downarrow\rangle-|\downarrow\uparrow\rangle}{\sqrt{2}}.
+\lvert 0,0\rangle=\frac{\lvert \uparrow\downarrow\rangle-\lvert \downarrow\uparrow\rangle}{\sqrt{2}}.
 \]
 </div>
 
@@ -94,14 +113,19 @@ m&=-j,-j+1,\ldots,j.
 
 ## 四、什么是耦合表象和非耦合表象？
 
-- **非耦合表象**：分别用两个角动量及其投影的量子数描述系统。
-- **耦合表象**：用两个角动量的大小、总角动量及其投影的量子数描述系统。
+**非耦合表象：** 分别用两个角动量及其投影的量子数描述系统。
 
 <div class="math-display" markdown="0">
 \[
-|j_1,m_1\rangle\otimes|j_2,m_2\rangle
-\quad\longleftrightarrow\quad
-|j_1,j_2;j,m\rangle
+\lvert j_1,m_1\rangle\otimes\lvert j_2,m_2\rangle
+\]
+</div>
+
+**耦合表象：** 用两个角动量的大小、总角动量及其投影的量子数描述系统。
+
+<div class="math-display" markdown="0">
+\[
+\lvert j_1,j_2;j,m\rangle
 \]
 </div>
 
@@ -109,9 +133,9 @@ m&=-j,-j+1,\ldots,j.
 
 <div class="math-display" markdown="0">
 \[
-|j_1,j_2;j,m\rangle=\sum_{m_1,m_2}
-\langle j_1m_1,j_2m_2|jm\rangle
-|j_1,m_1\rangle|j_2,m_2\rangle.
+\lvert j_1,j_2;j,m\rangle=\sum_{m_1,m_2}
+\langle j_1m_1,j_2m_2\mid jm\rangle
+\lvert j_1,m_1\rangle\lvert j_2,m_2\rangle.
 \]
 </div>
 
@@ -125,24 +149,32 @@ m&=-j,-j+1,\ldots,j.
 
 <div class="math-display" markdown="0">
 \[
-\begin{aligned}
-\hat{\mathbf J}&=\hat{\mathbf L}+\hat{\mathbf S},\\
-\hat H_{\mathrm{SOC}}&=\lambda\hat{\mathbf L}\cdot\hat{\mathbf S},\\
-\boxed{\hat{\mathbf L}\cdot\hat{\mathbf S}
-&=\frac12(\hat J^2-\hat L^2-\hat S^2)}.
-\end{aligned}
+\hat{\mathbf J}=\hat{\mathbf L}+\hat{\mathbf S}
 \]
 </div>
 
-**需要记住：** SOC 是一种物理相互作用，而角动量合成是数学描述。对于上述旋转对称的 SOC 模型，不同 j 的态可以具有不同能量，且总角动量守恒；轨道角动量和自旋角动量的分量一般不再分别守恒。
+<div class="math-display" markdown="0">
+\[
+\hat H_{\mathrm{SOC}}=\lambda\hat{\mathbf L}\cdot\hat{\mathbf S}
+\]
+</div>
 
-本节与 SOC 的联系属于面向凝聚态物理面试的补充知识。
+<div class="math-display" markdown="0">
+\[
+\boxed{\hat{\mathbf L}\cdot\hat{\mathbf S}
+=\frac12(\hat J^2-\hat L^2-\hat S^2)}.
+\]
+</div>
+
+**需要记住：** SOC 是一种物理相互作用，而角动量合成是数学描述。对于上述旋转对称的 SOC 模型，不同 j 的态可以具有不同能量，且总角动量守恒；轨道角动量和自旋角动量的分量一般不再分别守恒，但各自的平方仍然守恒。
+
+实际晶体中，完整哈密顿量可能不具备连续旋转对称性，不能仅凭存在 SOC 就断言总角动量守恒。
 
 ---
 
-## 六、博士面试可能遇到的问题
+## 六、常见问题与核心结论
 
-| 面试问题 | 简明回答 |
+| 问题 | 简明回答 |
 | --- | --- |
 | 什么是角动量耦合？ | 将两个角动量合成为总角动量，研究其本征值和本征态。 |
 | 总角量子数和总磁量子数如何确定？ | j 从两者之差的绝对值到两者之和，步长为 1；m=m₁+m₂。 |
@@ -154,4 +186,4 @@ m&=-j,-j+1,\ldots,j.
 | 角动量合成是否意味着存在相互作用？ | 不意味着；相互作用由 Hamiltonian 决定。 |
 | SOC 与角动量耦合有什么关系？ | SOC 是轨道与自旋之间的相互作用，可利用总角动量本征态分析旋转对称模型中的能级分裂。 |
 
-**核心：** 掌握总角动量的合成规则、单态与三重态、两种表象的关系，以及角动量合成与物理相互作用的区别。面试题为基于知识点的备考建议，并非已核实的实际面试题库。
+**核心：** 掌握总角动量的合成规则、单态与三重态、两种表象的关系，以及角动量合成与物理相互作用的区别。

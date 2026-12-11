@@ -44,11 +44,19 @@ last_modified_at: 2026-12-10
 
 <div class="math-display" markdown="0">
 \[
-\begin{aligned}
-[\hat L_x,\hat L_y]&=i\hbar\hat L_z,\\
-[\hat L_y,\hat L_z]&=i\hbar\hat L_x,\\
-[\hat L_z,\hat L_x]&=i\hbar\hat L_y.
-\end{aligned}
+[\hat L_x,\hat L_y]=i\hbar\hat L_z
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+[\hat L_y,\hat L_z]=i\hbar\hat L_x
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+[\hat L_z,\hat L_x]=i\hbar\hat L_y
 \]
 </div>
 
@@ -68,11 +76,13 @@ last_modified_at: 2026-12-10
 
 <div class="math-display" markdown="0">
 \[
-\boxed{
-\begin{aligned}
-\hat L^2|l,m\rangle&=\hbar^2l(l+1)|l,m\rangle,\\
-\hat L_z|l,m\rangle&=m\hbar|l,m\rangle.
-\end{aligned}}
+\boxed{\hat L^2\lvert l,m\rangle=\hbar^2l(l+1)\lvert l,m\rangle}
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\boxed{\hat L_z\lvert l,m\rangle=m\hbar\lvert l,m\rangle}
 \]
 </div>
 
@@ -104,8 +114,8 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-\hat L_\pm|l,m\rangle
-=\hbar\sqrt{l(l+1)-m(m\pm1)}\,|l,m\pm1\rangle
+\hat L_\pm\lvert l,m\rangle
+=\hbar\sqrt{l(l+1)-m(m\pm1)}\,\lvert l,m\pm1\rangle
 \]
 </div>
 
@@ -117,9 +127,9 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-|1,-1\rangle\ \underset{L_-}{\overset{L_+}{\rightleftarrows}}\
-|1,0\rangle\ \underset{L_-}{\overset{L_+}{\rightleftarrows}}\
-|1,1\rangle
+\lvert 1,-1\rangle\ \underset{L_-}{\overset{L_+}{\rightleftarrows}}\
+\lvert 1,0\rangle\ \underset{L_-}{\overset{L_+}{\rightleftarrows}}\
+\lvert 1,1\rangle
 \]
 </div>
 
@@ -127,8 +137,8 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-\hat L_+|l,l\rangle=0,\qquad
-\hat L_-|l,-l\rangle=0.
+\hat L_+\lvert l,l\rangle=0,\qquad
+\hat L_-\lvert l,-l\rangle=0.
 \]
 </div>
 
@@ -155,10 +165,13 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-\begin{aligned}
-\hat S^2|s,m_s\rangle&=\hbar^2s(s+1)|s,m_s\rangle,\\
-\hat S_z|s,m_s\rangle&=m_s\hbar|s,m_s\rangle.
-\end{aligned}
+\hat S^2\lvert s,m_s\rangle=\hbar^2s(s+1)\lvert s,m_s\rangle
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\hat S_z\lvert s,m_s\rangle=m_s\hbar\lvert s,m_s\rangle
 \]
 </div>
 
@@ -170,7 +183,7 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 \]
 </div>
 
-因此电子自旋沿任意选定方向的测量结果只能是 $\pm\hbar/2$。在 z 表象中，两个基态分别为自旋向上和自旋向下。
+因此电子自旋沿任意选定方向的测量结果只能是 $\pm\hbar/2$。在自旋 z 分量的本征基中，两个基矢分别为自旋向上和自旋向下。
 
 **泡利矩阵（Pauli Matrices）** 是自旋 1/2 算符的矩阵表示所使用的三个基本矩阵：
 
@@ -192,11 +205,19 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-\begin{aligned}
-\sigma_i\sigma_j&=\delta_{ij}I+i\varepsilon_{ijk}\sigma_k,\\
-[\sigma_i,\sigma_j]&=2i\varepsilon_{ijk}\sigma_k,\\
-\{\sigma_i,\sigma_j\}&=2\delta_{ij}I.
-\end{aligned}
+\sigma_i\sigma_j=\delta_{ij}I+i\varepsilon_{ijk}\sigma_k
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+[\sigma_i,\sigma_j]=2i\varepsilon_{ijk}\sigma_k
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\{\sigma_i,\sigma_j\}=2\delta_{ij}I
 \]
 </div>
 
@@ -218,7 +239,7 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-|l,m_l\rangle\otimes|s,m_s\rangle.
+\lvert l,m_l\rangle\otimes\lvert s,m_s\rangle.
 \]
 </div>
 
@@ -247,10 +268,13 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-\begin{aligned}
-\hat J^2|j,m_j\rangle&=\hbar^2j(j+1)|j,m_j\rangle,\\
-\hat J_z|j,m_j\rangle&=m_j\hbar|j,m_j\rangle.
-\end{aligned}
+\hat J^2\lvert j,m_j\rangle=\hbar^2j(j+1)\lvert j,m_j\rangle
+\]
+</div>
+
+<div class="math-display" markdown="0">
+\[
+\hat J_z\lvert j,m_j\rangle=m_j\hbar\lvert j,m_j\rangle
 \]
 </div>
 
@@ -258,7 +282,7 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 <div class="math-display" markdown="0">
 \[
-\boxed{j=|l-s|,|l-s|+1,\ldots,l+s}
+\boxed{j=\lvert l-s\rvert,\lvert l-s\rvert+1,\ldots,l+s}
 \]
 </div>
 
@@ -266,8 +290,21 @@ l=0,1,2,\ldots,\qquad m=-l,-l+1,\ldots,l
 
 角动量耦合涉及两组常用的基底：
 
-- **非耦合表象**：$|l,m_l\rangle\otimes|s,m_s\rangle$。
-- **耦合表象**：$|l,s;j,m_j\rangle$。
+**非耦合表象：** 分别描述轨道角动量与自旋角动量。
+
+<div class="math-display" markdown="0">
+\[
+\lvert l,m_l\rangle\otimes\lvert s,m_s\rangle
+\]
+</div>
+
+**耦合表象：** 描述总角动量及其投影。
+
+<div class="math-display" markdown="0">
+\[
+\lvert l,s;j,m_j\rangle
+\]
+</div>
 
 Clebsch–Gordan 系数描述这两组基底之间的展开关系。角动量合成是运动学上的数学关系，本身不意味着一定存在相互作用或能级分裂。
 
@@ -328,9 +365,7 @@ E_{\mathrm{SOC}}=\frac{\lambda\hbar^2}{2}
 
 ---
 
-## 八、博士面试常见基础问题
-
-以下是根据角动量理论及凝聚态研究方向整理的复习问题.
+## 八、常见问题与核心结论
 
 | 问题 | 回答要点 |
 | --- | --- |
@@ -346,7 +381,7 @@ E_{\mathrm{SOC}}=\frac{\lambda\hbar^2}{2}
 | 什么是 SOC？ | 自旋与轨道自由度之间的相互作用，可能引起能级分裂。 |
 | 存在 SOC 时哪些角动量守恒？ | 取决于完整哈密顿量的对称性；旋转对称的 L·S 模型中总角动量守恒。 |
 
-与材料计算相关的延伸问题：SOC 为什么能够打开某些能带交叉点的能隙？为什么 SOC 与磁晶各向异性、轨道磁矩有关？这些问题还需要结合晶体对称性、晶体场和具体电子结构分析。
+与材料计算的联系：SOC 可改变能带的对称性及允许的杂化，从而打开部分能带交叉处的能隙；也可将自旋方向与晶格联系起来，产生磁晶各向异性。具体结果取决于晶体对称性和电子结构。
 
 ---
 
