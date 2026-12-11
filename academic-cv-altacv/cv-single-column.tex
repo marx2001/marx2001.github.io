@@ -1,0 +1,141 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=13.5mm,right=13.5mm,top=11.7mm,bottom=12mm,footskip=6mm]{geometry}
+\usepackage{fontspec,xeCJK,xcolor,fontawesome5,qrcode,fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+\setmainfont{SourceSansPro-Regular.otf}[BoldFont=SourceSansPro-Bold.otf]
+\usepackage{accsupp}
+\setCJKmainfont{Microsoft YaHei}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{0B7A75}
+\definecolor{gold}{HTML}{C7A54B}
+\definecolor{body}{HTML}{4E5964}
+\definecolor{muted}{HTML}{74808B}
+\definecolor{linegrey}{HTML}{CDD2D7}
+\hypersetup{pdftitle={马睿骁 | 学术简历},pdfauthor={Ruixiao Ma}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\fontsize{7}{8}\selectfont\color{muted}马睿骁\enskip|\enskip 学术简历}
+\fancyfoot[R]{\fontsize{7}{8}\selectfont\color{muted}\thepage}
+\setlength{\parindent}{0pt}
+\raggedright
+\newcommand{\dotsep}{\enskip\textperiodcentered\enskip}
+\newcommand{\cvsection}[2]{\par\addvspace{16pt}{\fontsize{13.5}{16}\selectfont\bfseries\color{navy}#1\enskip #2\par}\vspace{2.2pt}{\color{gold}\hrule height .8pt}\vspace{4pt}}
+\newcommand{\entry}[3]{\par{\bfseries\color{navy}#1}\if\relax\detokenize{#2}\relax\else{\bfseries\color{teal}\dotsep #2}\fi\hfill{\fontsize{9}{11}\selectfont #3}\par}
+\newcommand{\sepentry}{\par\vspace{3.2pt}{\color{linegrey}\hrule height .35pt}\vspace{3.2pt}}
+\newcommand{\point}[1]{\par\hspace{.5em}\textbullet\enspace #1\par}
+\newcommand{\groupname}[1]{\par\vspace{3pt}{\fontsize{11}{14}\selectfont\bfseries\color{teal}#1\par}}
+\newcounter{publication}
+\newcommand{\paper}[3]{\stepcounter{publication}\par\begingroup
+  \leftskip=18pt\relax\noindent\llap{\makebox[18pt][l]{\color{teal}\bfseries[\thepublication]}}%
+  {\fontsize{10}{11.5}\selectfont\bfseries\color{navy}#1\par}
+  {\fontsize{9}{10}\selectfont #2\par}
+  {\fontsize{9}{11}\selectfont\bfseries\color{teal}#3\par}
+  \endgroup\vspace{3pt}}
+\newcommand{\contact}[3]{\textcolor{teal}{#1}\,\href{#2}{#3}}
+\newcommand{\award}[3]{\textbf{#1}& #2 & #3\\}
+\begin{document}
+\color{body}\fontsize{10}{13.4}\selectfont
+{\fontsize{25}{28}\selectfont\bfseries\color{navy}马睿骁\quad{\fontsize{17}{20}\selectfont RUIXIAO MA}\par}
+\vspace{5pt}
+{\fontsize{12}{15}\selectfont\bfseries\color{teal}物理学硕士研究生\dotsep 材料计算、原子自旋模拟与机器学习\par}
+\vspace{5pt}
+{\fontsize{8.5}{10}\selectfont
+\contact{\faAt}{mailto:2024210104023@mails.zstu.edu.cn}{2024210104023@mails.zstu.edu.cn}\hspace{2.5em}
+\contact{\faPhone}{tel:19800353973}{微信：19800353973}\hspace{2.5em}
+\contact{\faGlobe}{https://marx2001.github.io}{marx2001.github.io}\hspace{2.5em}
+\contact{\faGithub}{https://github.com/marx2001}{marx2001}\hspace{2.5em}
+\textcolor{teal}{\faMapMarker*}\,浙江\enskip 杭州\par}
+\cvsection{教育背景}{EDUCATION}
+\entry{理学硕士\enskip 物理学}{浙江理工大学}{2024.09 -- 至今\dotsep 杭州}
+浙江省量子态调控与光场操控重点实验室\par
+量子物态调控研究所\par
+\sepentry
+\entry{理学学士}{北京工商大学}{2020.09 -- 2024.07\dotsep 北京}
+光电信息科学与工程\par
+\cvsection{研究方向}{RESEARCH INTERESTS}
+\entry{二维多铁材料的第一性原理计算}{磁性\dotsep 电性\dotsep 谷电子学}{2024.09 -- 至今\dotsep 浙江理工大学}
+\point{\textbf{计算材料：}研究二维磁性、多铁性及谷相关物理性质。}
+\point{结合能带、态密度与磁交换参数，分析结构和电子性质之间的关联。}
+\sepentry
+\entry{机器学习}{拓扑相界\dotsep 拓扑绝缘体}{2025 -- 至今\dotsep 浙江理工大学}
+\point{\textbf{拓扑模型：}结合 Wannier 化与紧束缚模型分析能带演化和拓扑表征。}
+\point{\textbf{数据驱动探索：}使用机器学习与参数空间扫描寻找磁性体系中的候选拓扑物态及相界。}
+\cvsection{学术论文}{PUBLICATIONS}
+\groupname{第一作者论文}
+\paper{Ferroelectric Control of Magnetism, Valley Polarization, and Skyrmions in Monolayer TcIrGe$_2$Se$_6$}
+  {\textbf{Ruixiao Ma}, Zhangtong Ying, Zirui Zhang, et al.}{PRB\dotsep \href{https://journals.aps.org/prb/abstract/10.1103/9ctp-k5h4}{DOI: \BeginAccSupp{method=escape,ActualText={10.1103/9ctp-k5h4}}10.1103/9ctp-k5h4\EndAccSupp{}}}
+\paper{Pt-Doping-Induced Skyrmion Lattice in a Two-Dimensional Multiferroic Monolayer Beyond Room Temperature}
+  {\textbf{Ruixiao Ma}, Zheng Chen, Zhen Sun, et al.}{JPCC\dotsep accept}
+\paper{Interpretable Machine Learning of Spin-Chern Phases in Two-Dimensional Altermagnetic Tessellations}
+  {\textbf{Ruixiao Ma}, Zhen Sun, Xiaoping Wu, Changsheng Song}{论文修改中}
+\paper{Room-Temperature Triferroic-Topological Coupling and All-Electric Meron-Skyrmion Switching in an AlCrSe$_3$/RuBr$_2$ van der Waals Heterostructure}
+  {\textbf{Ruixiao Ma}, et al.}{在写}
+\vspace{3pt}{\color{gold}\hrule height .8pt}
+\groupname{合作作者论文}
+\paper{Directional DMI-to-Heisenberg Exchange Anisotropy Governs Skyrmion Morphology in Janus CrSeTe}
+  {Qiuyao Zhang, Zirui Zhang, Shiwei Zhu, \textbf{Ruixiao Ma}, Changsheng Song, Xiaoping Wu}{在投}
+\paper{Flexural strain-induced metallization, magnetic phase transition, and high-Q skyrmions in multiferroic MoPtSn$_2$S$_6$ monolayer}
+  {Zhangtong Ying, \textbf{Ruixiao Ma}, Zheng Chen, Xiaoping Wu, Changsheng Song}{在投}
+\paper{Machine learning guided stability and SOT-driven dynamics of skyrmion bags}
+  {Zhen Sun, \textbf{Ruixiao Ma}, Xiaoping Wu, Changsheng Song}{在投}
+\paper{Topological spin textures in 2D altermagnetic chromium chalcogenides: Interplay between magnetic frustration and Dzyaloshinskii-Moriya interaction}
+  {Zirui Zhang, Shiwei Zhu, \textbf{Ruixiao Ma}, et al.}{PRB\dotsep 在投}
+\cvsection{学术会议}{CONFERENCES}
+\entry{第 20 届全国磁学理论会议}{会议海报展示}{2026.05.22 -- 2026.05.25}
+姚裕贵老师、万贤纲老师等参与主持。\par
+\newpage
+\cvsection{主持项目与研究技能}{RESEARCH SKILLS}
+{\bfseries\color{teal}
+浙江理工大学优秀学位论文培育基金（主持）\par
+基金编号 \mbox{LW-YP2026018}\dotsep 资助金额 1 万元\dotsep 2026.06--2027.06（1 年）\par}
+\vspace{2pt}
+\textbf{研究工具：}VASP、Wannier90、PythTB、Pybinding、IRVSP、Pyw90、Python、机器学习、LaTeX、Blender。\par
+\textbf{方法能力：}第一性原理计算、紧束缚模型、能带分析、态密度分析、磁交换参数、拓扑性质分析、科研流程整理。\par
+\cvsection{研究与工作经历}{EXPERIENCE}
+\entry{计算物理课题组负责人}{浙江理工大学}{2025.09 -- 2027.02\dotsep 杭州}
+\point{负责计算物理课题组开题答辩等会议材料的收集、整理与主持。}
+\point{定期汇总计算物理课题组成员的科研与生活状态。}
+\sepentry
+\entry{科研助理}{中国信息通信研究院\enskip 云计算与大数据研究所}{2022.02 -- 2022.05\dotsep 北京}
+\point{参与机器学习方向的科研辅助工作，获得实习证明。}
+\point{承担演示文稿制作、论文写作辅助及文字校对等工作。}
+\cvsection{荣誉与奖项}{HONORS}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{\extracolsep{0pt}\quad}r@{}}
+\award{学业三等奖学金}{\textbf{浙江理工大学}，8000 元}{2026}
+\award{学业二等奖学金}{\textbf{浙江理工大学}，10000 元}{2025}
+\award{新生学业奖学金}{\textbf{浙江理工大学}，8000 元}{2024}
+\award{北京市大学生艺术节金奖}{}{2023}
+\award{北京市三好学生}{}{2017}
+\end{tabular*}\par
+\cvsection{实践经历}{PRACTICE}
+\entry{运营者与内容作者}{科普微信公众号“漫步科学世界”}{2020.09 -- 2024.07\dotsep 线上}
+\point{围绕超材料课程学习成果、硅光芯片等主题开展科普内容创作。}
+\point{硅光芯片相关文章阅读量超过一万；个人网站建成后暂停公众号运营。}
+\sepentry
+\entry{寒暑假实习}{学而思}{2020.09 -- 2024.07\dotsep 北京}
+\cvsection{校园活动与志愿服务}{CAMPUS \& VOLUNTEERING}
+\entry{贝斯首席}{北京工商大学校管乐团}{2020.09 -- 2024.07\dotsep 北京}
+参与乐团活动，并获北京市大学生艺术节金奖。\par
+\sepentry
+\entry{干事与志愿者}{北京工商大学校青年志愿者协会}{2020.09 -- 2021.07\dotsep 北京}
+参与建党 100 周年大会、北京房山国际长走大会及建校 70 周年志愿服务。\par
+\sepentry
+\entry{干事与赛事志愿者}{浙江理工大学}{2024.09 -- 2025.07\dotsep 杭州}
+担任校联合会干事，并参与 2026 世界杯暨 2027 亚洲杯联合预选赛志愿服务。\par
+\sepentry
+\entry{贝斯首席}{德茂中学金帆民乐团}{2014.09 -- 2017.07\dotsep 北京}
+\cvsection{国际交流}{INTERNATIONAL EXCHANGE}
+\entry{俄罗斯、美国与英国游学交流}{院校访问与文化交流}{2015 -- 2017\dotsep 国际交流}
+\point{参加俄罗斯游学与乐团交流演出，在美国访学交流，访问哈佛大学、耶鲁大学等院校。}
+\point{在英国参加游学交流，访问牛津大学、剑桥大学、伦敦帝国理工学院等院校。}
+\cvsection{学术记录}{RESEARCH NOTES}
+\begin{minipage}[t]{.90\linewidth}
+持续维护个人学术主页，系统整理第一性原理计算、软件学习、绘图流程、研究心得和代码记录。\par
+\textcolor{teal}{\href{https://marx2001.github.io/}{marx2001.github.io}}
+\end{minipage}\hfill\raisebox{\dimexpr\ht\strutbox-\height}{\textcolor{navy}{\qrcode[height=.9cm]{https://marx2001.github.io/}}}\par
+\cvsection{其他信息}{ADDITIONAL INFORMATION}
+\textbf{语言能力：}大学英语六级（2021）、大学英语四级（2020）、三一口语五级。\par
+\textbf{兴趣与特长：}钢琴、贝斯、棒球、长跑、阅读、科研写作。\par
+\textbf{个人信息：}出生年月 2001.11\dotsep 籍贯北京大兴\dotsep 政治面貌共青团员。\par
+\end{document}
