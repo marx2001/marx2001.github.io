@@ -164,7 +164,7 @@
 .lesson-film select {max-width:100%; border:1px solid #ccdee4; color:#006e85; font:600 14px/1.55 var(--sans); border-radius:6px; background:white; padding:5px 8px; cursor:pointer; text-overflow:ellipsis; min-width:0;}
 .lesson-film .film-label {color:#4b6473; font-size:14px;}
 .lesson-film>select {margin-top:12px; width:100%; height:37px;}
-.film-caption {font-size:15px; line-height:1.7; color:#374e5c; margin-top:10px; overflow-wrap:anywhere;}
+.film-caption {white-space:pre-line; font-size:15px; line-height:1.7; color:#374e5c; margin-top:10px; overflow-wrap:anywhere;}
 .lesson-body>.lesson-film {scroll-margin-top:85px; margin-bottom:30px;}
 .lesson-body>.lesson-film video {max-height:66vh;}
 .lesson-body>.lesson-film .film-caption {font-size:16px;}

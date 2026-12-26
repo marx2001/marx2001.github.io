@@ -122,7 +122,10 @@ async function lesson(path, req, res, fail) {
   if (!contains(mediaRoot, file) || extname(file) !== '.mp4') return fail(404);
   const stat = statSync(file);
   if (!stat.isFile() || stat.size < 1) return fail(404);
-  const size = stat.size;
+  return streamVideo(file, stat.size, req, res, headers);
+}
+
+async function streamVideo(file, size, req, res, headers) {
   let start = 0, end = size - 1;
   const range = req.headers.range;
   if (range) {
@@ -135,7 +138,7 @@ async function lesson(path, req, res, fail) {
     headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + size;
   }
   res.writeHead(range ? 206 : 200, {...headers,'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1});
-  if (head) return res.end();
+  if (req.method === 'HEAD') return res.end();
   await pipeline(createReadStream(file, {start,end}), res);
 }
 
@@ -167,6 +170,9 @@ const server = createServer(async (req, res) => {
     if (path.startsWith('/api/lessons/')) return await lesson(path, req, res, fail);
     const page = staticFile(path);
     if (!page) return fail(404);
+    if (extname(page.file) === '.mp4') {
+      return await streamVideo(page.file, page.size, req, res, {...privateHeaders});
+    }
     res.writeHead(200, {
       ...privateHeaders, 'Referrer-Policy': 'same-origin',
       'Content-Type': mime.get(extname(page.file).toLowerCase()) || 'application/octet-stream',

@@ -2,12 +2,14 @@
   'use strict';
   const atlas = document.querySelector('.atlas');
   const hits = document.querySelector('.concept-hits');
-  // The optional media catalog is supplied by the loopback preview only.
   const player = document.querySelector('[data-lesson-player]');
   const preview = player && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+  // Resolve relative to this script so project Pages and custom domains also work.
+  const lessons = new URL('../lessons/', document.currentScript.src);
+  const published = group => /^[shqa](?:[0-9]{2})?$/.test(group);
   let request, playingKey = '';
-  async function selectLesson(key, chapterKey) {
-    if (!preview || key === playingKey) return;
+  async function selectLesson(key, group, note = false) {
+    if (!player || key === playingKey) return;
     playingKey = key;
     request?.abort();
     const old = player.querySelector('video');
@@ -18,13 +20,25 @@
     }
     player.hidden = true;
     player.replaceChildren();
-    if (!key) return;
+    const bundled = published(group);
+    if (!key || (!bundled && !preview) || !/^[a-z0-9-]+$/.test(key)) return;
     const controller = request = new AbortController();
     try {
-      const response = await fetch('/api/lessons/' + key + '.json', {signal: controller.signal});
+      const url = bundled ? new URL(group + '.json', lessons) : '/api/lessons/' + key + '.json';
+      const response = await fetch(url, {signal: controller.signal});
       if (!response.ok) return;
-      const {clips, chapter} = await response.json();
-      if (controller.signal.aborted || !clips.length || (chapterKey && chapter !== chapterKey)) return;
+      const data = await response.json();
+      if (controller.signal.aborted) return;
+      let clips;
+      if (bundled) {
+        // Each manifest includes one chapter and its terms, or one subject overview.
+        if (!Object.hasOwn(data, key)) return;
+        clips = [key, ...data[key].more].map(id => ({...data[id], key: id}));
+      } else {
+        if (note && data.chapter !== group) return;
+        clips = data.clips;
+      }
+      if (!clips.length) return;
       const video = document.createElement('video');
       video.controls = true;
       video.playsInline = true;
@@ -42,7 +56,6 @@
       label.className = 'film-label';
       const caption = document.createElement('div');
       caption.className = 'film-caption';
-      const note = !!chapterKey;
       const options = clips.filter(clip => note || clip.key === key || clip.special);
       for (const clip of options) {
         const name = clip.special ? (note || options.filter(c => c.special).length > 1 ? clip.title : '原理动画') :
@@ -60,7 +73,8 @@
         jump.replaceChildren(...cues.map(([s,title]) => new Option(stamp(s) + '　' + title, String(s))));
         caption.textContent = cues[0][2];
         video.setAttribute('aria-label',clip.title + ' · 视频讲解');
-        video.src = '/api/lessons/' + clip.key + '.mp4#t=0.01';
+        const file = clip.key + '.mp4#t=0.01';
+        video.src = bundled ? new URL(group + '/' + file, lessons).href : '/api/lessons/' + file;
       }
       picks.onchange = pick;
       jump.onchange = () => {
@@ -80,9 +94,9 @@
       if (options.some(c => c.key === key)) picks.value = key;
       pick();
       player.hidden = false;
-    } catch { /* Text and diagrams remain available without a local video server. */ }
+    } catch { /* Text and diagrams remain usable when a lesson is unavailable. */ }
   }
-  if (preview && atlas) {
+  if (player && atlas) {
     const narrow = matchMedia('(max-width: 991px)');
     const sidebar = player.parentNode;
     const position = () => {
@@ -99,7 +113,7 @@
     const group = Math.max(0, parseInt(new URLSearchParams(location.search).get('group'),10) || 0);
     const chapter = player?.dataset.lessonPlayer;
     const selected = current && target !== 'thread';
-    if (chapter) selectLesson((selected ? 't-' + target : 'c-' + chapter) + '-' + (group + 1), chapter);
+    if (chapter) selectLesson((selected ? 't-' + target : 'c-' + chapter) + '-' + (group + 1), chapter, true);
     if (selected && shortcut) {
       current.setAttribute('aria-current', 'location');
       shortcut.href = current.hash;
@@ -256,7 +270,7 @@
         const url = base + note.url;
         if (term) {
           const title = el('div', '', 'atlas-definition');
-          title.append(el('h3', terms[term].title), link('概念脉络 →', url + '?from=' + term + (pageQuery ? '&' + pageQuery : '') + (preview ? '#reader' : note.question ? '#thread' : '#' + term)));
+          title.append(el('h3', terms[term].title), link('概念脉络 →', url + '?from=' + term + (pageQuery ? '&' + pageQuery : '') + (published(chapter) || preview ? '#reader' : note.question ? '#thread' : '#' + term)));
           info.append(title, el('p', terms[term].definition));
           const entry = terms[term];
           if (entry.examples?.length) {
@@ -310,7 +324,7 @@
       }
       page = Math.min(Math.max(0, Math.floor(Number(p.group)||0)), Math.max(0, Math.ceil(items.length / size)-1));
       const clipId = term ? 't-' + term : chapter ? 'c-' + chapter : subject ? 's-' + subject : '';
-      selectLesson(clipId && !directory ? clipId + '-' + (page + 1) : '');
+      selectLesson(clipId && !directory ? clipId + '-' + (page + 1) : '', chapter || subject);
       back.hidden = !parent;
       $('.atlas-guide span').textContent = q ? '搜索学科、章节和概念' : term ? '关联概念' :
         chapter ? '选择概念查看释义' : subject ? '选择章节' : '选择学科';

@@ -251,6 +251,30 @@ class Site:
                 self.errors.append(f"Check private study material: {path}")
         print(f"{len(data['subjects'])} subjects, {len(chapters)} chapters, {len(found)} terms")
 
+    def check_lessons(self):
+        # A partial commit can leave the player without its video or subtitles.
+        base = "assets/lessons/"
+        videos = {p for p in self.files if p.startswith(base) and p.endswith(".mp4")}
+        expected = set()
+        for path, file in self.files.items():
+            if not path.startswith(base) or file.suffix != ".json":
+                continue
+            clips = json.loads(file.read_text("utf-8"))
+            for key, clip in clips.items():
+                name = f"{base}{file.stem}/{key}.mp4"
+                expected.add(name)
+                if name not in videos or self.files[name].stat().st_size != clip["bytes"]:
+                    self.errors.append(f"Missing or incomplete lesson: {name}")
+                if not set(clip["more"]) <= clips.keys():
+                    self.errors.append(f"Missing companion lesson for {key}")
+                cues = clip["cues"]
+                times = [cue[0] for cue in cues]
+                if not times or times[0] != 0 or times != sorted(set(times)):
+                    self.errors.append(f"Invalid lesson timeline: {key}")
+        if videos != expected or not videos:
+            self.errors.append("Check video files and chapter manifests in assets/lessons")
+        print(f"{len(videos)} lesson videos")
+
     def check_scripts(self):
         if "code/index.html" not in self.pages:
             return
@@ -271,6 +295,7 @@ class Site:
         self.check_search(archive)
         self.check_scripts()
         self.check_knowledge()
+        self.check_lessons()
         print(f"{len(self.pages)} HTML pages, {self.links} internal references, {len(self.errors)} errors")
         for error in sorted(self.errors):
             print(error, file=sys.stderr)
