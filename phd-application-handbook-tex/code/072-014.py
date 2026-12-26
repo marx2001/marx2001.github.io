@@ -1,2 +1,0 @@
-
-wfa = WFArray(lattice, mesh)

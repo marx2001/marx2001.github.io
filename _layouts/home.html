@@ -2,54 +2,36 @@
 layout: default
 ---
 
-<!-- Page Header -->
-{% if page.background %}
-<header class="masthead" style="background-image: url('{{ page.background | relative_url }}')">
-{% else %}
-<header class="masthead">
-{% endif %}
-  <div class="overlay"></div>
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-8 col-md-10 mx-auto">
-        <div class="site-heading">
-          <h1>{{ site.title }}</h1>
-          <span class="subheading">{{ site.description }}</span>
+{% include listing-cover.html image="/assets/dispersion.webp" heading=site.title subtitle=page.description %}
+<main class="container">
+  <div class="row home-layout home-front">
+    <section class="col-lg-8" id="posts-container">
+      {% include post-list.html posts=site.data.recent_posts %}
+    </section>
+    <aside class="col-lg-3 offset-lg-1 home-sidebar">
+      <nav class="home-picks" aria-label="精选专题">
+        <div class="home-section">
+          <h2>精选专题</h2>
+          <a href="{{ '/topics/' | relative_url }}">全部 →</a>
         </div>
-      </div>
-    </div>
-  </div>
-</header>
-
-<div class="container">
-  <div class="row">
-    <div class="col-lg-8 col-md-10 mx-auto">
-
-      <div id="posts-container">
-        {% assign recent_posts = site.data.recent_posts %}
-
-        {% for post in recent_posts %}
-          <div class="post-preview">
-            <a href="{{ post.url | relative_url }}">
-              <h2 class="post-title">{{ post.title }}</h2>
-              {% if post.subtitle %}
-                <h3 class="post-subtitle">{{ post.subtitle }}</h3>
-              {% else %}
-                <h3 class="post-subtitle">{{ post.excerpt | strip_html | truncatewords: 20 }}</h3>
-              {% endif %}
-            </a>
-            <p class="post-meta">
-              Updated on {{ post.last_modified_at | default: post.date | date: "%B %d, %Y" }}
-              · {% assign words = post.content | number_of_words %}
-              {% if words < 120 %}1 min read{% else %}{{ words | divided_by: 120 }} mins read{% endif %}
-            </p>
-          </div>
-          {% unless forloop.last %}
-            <hr>
-          {% endunless %}
+        {% assign picks = 'topology,vasp,quantum,ml' | split: ',' %}
+        {% for key in picks %}
+          {% assign topic = site.data.topics[key] %}
+          <a class="home-topic" href="{{ '/topics/' | append: key | append: '/' | relative_url }}">
+            <i aria-hidden="true">{% include symbol.html name=key %}</i>
+            <span>{{ topic.name }}</span>
+            <small>{{ topic.articles.size }} 篇</small>
+          </a>
         {% endfor %}
-      </div>
-
-    </div>
+      </nav>
+      <nav class="home-entry" aria-label="常用入口">
+        <a href="{{ '/graph/' | relative_url }}">知识图谱</a>
+        <a href="{{ '/ask/' | relative_url }}">笔记问答</a>
+        <a href="{{ '/saved/' | relative_url }}">我的阅读</a>
+        <a href="{{ '/code/' | relative_url }}">科研代码库</a>
+        <a href="{{ '/publications/' | relative_url }}">学术论文</a>
+        <a href="{{ '/sci-note_posts/20260909-altermagnetic-paper-code-index/' | relative_url }}">论文复现索引</a>
+      </nav>
+    </aside>
   </div>
-</div>
+</main>

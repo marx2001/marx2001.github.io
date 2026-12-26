@@ -1,0 +1,26 @@
+{% for paper in profile.papers %}
+  <article class="academic-paper" data-ac-anchor="{{ paper.key }}"{% if lang == 'zh' %} id="{{ paper.key }}"{% endif %}>
+    <div class="academic-journal" lang="en">{{ paper.journal }} <strong>{{ paper.volume }}</strong>, {{ paper.pages }} ({{ paper.year }})</div>
+    <h2 lang="en"><a href="https://doi.org/{{ paper.doi }}">{{ paper.title }}</a></h2>
+    <p class="academic-authors" lang="en"><strong>{{ paper.authors.first }}</strong>, {{ paper.authors | shift | join: ', ' }}</p>
+    <p>{{ paper.summary[lang] }}</p>
+    <div class="academic-actions">
+      <a href="https://doi.org/{{ paper.doi }}">DOI {{ paper.doi }} ↗</a>
+      <button type="button" data-ac-copy hidden>{% if lang == "zh" %}复制 BibTeX{% else %}Copy BibTeX{% endif %}</button>
+      <span role="status" aria-live="polite"></span>
+    </div>
+    <details>
+      <summary>{% if lang == 'zh' %}查看 BibTeX{% else %}View BibTeX{% endif %}</summary>
+      <pre lang="en">@article{ {{- paper.key }},
+  title = { {{- paper.bib_title | default: paper.title -}} },
+  author = { {{- paper.authors | join: ' and ' -}} },
+  journal = { {{- paper.journal -}} },
+  year = { {{- paper.year -}} },
+  volume = { {{- paper.volume -}} },
+  number = { {{- paper.issue -}} },
+  pages = { {{- paper.pages | replace: '–', '--' -}} },
+  doi = { {{- paper.doi -}} }
+}</pre>
+    </details>
+  </article>
+{% endfor %}

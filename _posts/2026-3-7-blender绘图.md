@@ -1,9 +1,10 @@
 ---
 layout: post
-title: "(原创脚本)blender绘制斯格明子"
+title: "blender绘制斯格明子"
 subtitle: "Experience Sharing"
 background: '/img/bg-sci-note.jpg'
 categories: sci-note
+script_note: true
 permalink: /sci-note_posts/20260307-blender
 featured: true
 ---

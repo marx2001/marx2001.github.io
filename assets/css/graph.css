@@ -1,0 +1,138 @@
+.knowledge-map {
+  --map-accent: #007891;
+  --map-night: #082336;
+  color: var(--ink);
+  font: 16px/1.55 var(--sans);
+  margin-bottom: 70px;
+}
+
+.map-heading, .map-tools, #map-key, #map-key span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.map-heading {
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.map-heading h1 { margin: 0; font-size: clamp(29px, 3.4vw, 42px); }
+.map-heading input {
+  width: min(100%, 350px);
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #b1c7cf;
+  border-radius: 8px;
+  color: inherit;
+  background: white;
+}
+
+.map-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(315px, 1fr);
+  gap: clamp(24px, 3vw, 44px);
+  align-items: start;
+}
+
+.knowledge-map button {
+  background: transparent;
+  border: none;
+  font: 600 14px/1.5 var(--sans);
+  cursor: pointer;
+  color: var(--map-accent);
+  padding: 10px 0;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.knowledge-map :is(button, a):hover { text-decoration: underline; text-underline-offset: 4px; }
+.map-stage {
+  --node-teal: #51e4d8;
+  --node-gold: #ffcc85;
+  --node-sky: #88c1ff;
+  padding: 8px 22px 18px;
+  background: radial-gradient(ellipse at center, #0d3c50, var(--map-night) 75%);
+  color: #c8dfe8;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.map-tools { min-height: 45px; border-bottom: 1px solid #ffffff21; }
+.map-tools button { color: var(--node-teal); }
+.map-tools button:focus-visible { outline-color: var(--node-teal); }
+#map-status { margin-left: auto; }
+#map-canvas {
+  display: block;
+  width: 100%;
+  height: 486px;
+  background-image: radial-gradient(#95bec32e 0.8px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+  scroll-margin: 90px 0 16px;
+}
+
+#map-canvas:focus { outline: none; }
+#map-canvas line { stroke: #54879a; stroke-width: 1.2; }
+.map-overlap { stroke: #5ae1db94; stroke-dasharray: 4 6; fill: none; }
+.map-topic { color: var(--node-teal); }
+.map-series { color: var(--node-gold); }
+.map-note { color: var(--node-sky); }
+.map-node { cursor: pointer; outline: none; }
+.map-node text, .map-center text {
+  font: 600 15px var(--sans);
+  fill: #f1fbff;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--map-night);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+#map-canvas .map-detail { font: 400 12px var(--sans); fill: #b9d4de; }
+.map-center circle { fill: var(--map-night); stroke: var(--node-teal); stroke-opacity: .34; }
+.map-center circle + circle { stroke-opacity: .86; }
+.map-center text { fill: var(--node-teal); font-size: 16px; }
+#map-canvas a:is(:hover, :focus-visible) circle { stroke-width: 3px; stroke-opacity: 1; }
+.map-halo { fill: var(--map-night); stroke: currentColor; stroke-opacity: .48; }
+.map-node:is(:focus-visible, :hover) .map-halo { stroke-opacity: 1; stroke-width: 3px; }
+.map-node:is(:focus-visible, :hover) text { fill: currentColor; text-decoration: underline; }
+#map-key { flex-wrap: wrap; gap: 8px 18px; font-size: 13px; }
+#map-key span { gap: 6px; }
+#map-key span:not(#map-hint)::before { content: ""; background: currentColor; height: 9px; width: 9px; }
+#map-key .map-topic::before { border-radius: 50%; }
+#map-key .map-series::before { transform: rotate(45deg); }
+#map-hint { margin-left: auto; }
+
+.map-reading { overflow-wrap: anywhere; }
+.map-reading h2 { font-size: 22px; line-height: 1.45; margin: 0 0 10px; }
+#map-open, #map-fallback a { color: var(--map-accent); }
+#map-list { padding: 0; margin: 14px 0 0; list-style: none; border-top: 1px solid var(--rule); }
+#map-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 0;
+}
+
+#map-list a { color: inherit; font-size: 16px; }
+#map-list a:hover { color: var(--map-accent); }
+#map-list small { display: block; margin-top: 4px; color: #526879; font-size: 13px; }
+#map-more { margin-top: 6px; }
+
+@media (max-width: 991px) {
+  .map-workspace { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+}
+
+@media (max-width: 575px) {
+  .map-heading { margin-bottom: 16px; }
+  .map-heading input { width: 100%; }
+  .map-stage { padding: 4px 8px 14px; }
+  .map-tools, #map-key { padding-inline: 7px; }
+  .map-node text { font-size: 14px; }
+  #map-hint { width: 100%; }
+}

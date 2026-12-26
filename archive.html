@@ -1,0 +1,57 @@
+---
+layout: default
+title: 文章归档
+permalink: /archive/
+description: 按年份、月份与栏目回顾科研笔记、学习和生活记录。
+---
+<link rel="stylesheet" href="{{ '/assets/css/archive.css' | relative_url }}">
+<main class="wrap blog-archive" data-search="{{ '/search/' | relative_url }}">
+  <header class="archive-heading">
+    <h1>文章归档</h1>
+    <a href="{{ '/about/' | relative_url }}">学术里程碑 →</a>
+  </header>
+
+  <section class="archive-year" aria-label="年度概览" hidden>
+    <div class="year-heading">
+      <select aria-label="年份" name="year"></select>
+      <span class="year-summary"></span>
+    </div>
+    <a class="archive-skip" href="#archive-months">跳到月份筛选</a>
+    <div class="year-calendar" role="group" aria-label="科研日志日历"></div>
+    <div class="day-legend">
+      <span>无记录</span><span>其他文章</span><span>科研日志</span>
+    </div>
+    <div class="year-topics"><h2>年度关键词</h2><div></div></div>
+  </section>
+
+  <div class="month-filters" id="archive-months" tabindex="-1" hidden>
+    <h2>月度回顾</h2>
+    <select aria-label="月份" name="month">
+      <option value="">全部月份</option>
+      {% for month in (1..12) %}
+        <option value="{{ '0' | append: month | slice: -2, 2 }}">{{ month }} 月</option>
+      {% endfor %}
+    </select>
+    <select aria-label="栏目" name="category">
+      <option value="">全部栏目</option>
+      {% for section in site.data.sections %}<option value="{{ section[0] }}">{{ section[1] }}</option>{% endfor %}
+    </select>
+    <button type="button" hidden>查看全年</button>
+  </div>
+  <p class="archive-count" role="status" tabindex="-1">共 {{ site.posts.size }} 篇文章</p>
+  {% assign months = site.posts | group_by_exp: "post", "post.date | date: '%Y-%m'" %}
+  {% for month in months %}
+    <details class="archive-month" open>
+      <summary>{{ month.name | replace: '-', ' 年 ' }} 月 <span>{{ month.items.size }} 篇</span></summary>
+      {% for post in month.items %}
+        <a href="{{ post.url | relative_url }}" data-category="{{ post.categories.first | escape }}"
+           data-tags="{{ post.tags | jsonify | escape }}">
+          <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%m-%d' }}</time>
+          <span>{{ post.title | escape }}</span>
+          <small>{{ post.section | escape }}</small>
+        </a>
+      {% endfor %}
+    </details>
+  {% endfor %}
+</main>
+<script defer src="{{ '/assets/js/archive.js' | relative_url }}"></script>

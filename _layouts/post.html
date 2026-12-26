@@ -12,16 +12,18 @@ layout: default
       <div class="row">
         <div class="col-lg-8 col-md-10 mx-auto">
           <div class="post-heading">
-            <h1>{{ page.title }}</h1>
+            <h1>{{ page.title | escape }}</h1>
             {% if page.subtitle %}
-            <h2 class="subheading">{{ page.subtitle }}</h2>
+            <h2 class="subheading">{{ page.subtitle | escape }}</h2>
             {% endif %}
             <span class="meta">Posted by
-              <a href="#">{% if page.author %}{{ page.author }}{% else %}{{ site.author }}{% endif %}</a>
+              <a href="{{ '/about/' | relative_url }}">{% if page.author %}{{ page.author }}{% else %}{{ site.author }}{% endif %}</a>
               on {{ page.date | date: '%B %d, %Y' }} &middot; {% include read_time.html
               content=page.content %}
             </span>
-            {% if page.last_modified_at %}
+            {% assign published = page.date | date: '%Y-%m-%d' %}
+            {% assign updated = page.last_modified_at | date: '%Y-%m-%d' %}
+            {% if page.last_modified_at and updated > published %}
             <span class="meta">Updated on {{ page.last_modified_at | date: '%B %d, %Y' }}</span>
             {% endif %}
           </div>
@@ -30,37 +32,33 @@ layout: default
     </div>
   </header>
 
-  <div class="container">
-    <div class="row">
-      <div class="col-lg-10 col-md-12 mx-auto post-content">
-
-        {{ content }}
-
-        <hr>
-
-<div class="clearfix">
-
-  {% if page.previous.url %}
-  <a class="btn btn-primary float-left"
-     href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}"
-     data-toggle="tooltip"
-     data-placement="top"
-     title="{{ page.previous.title }}">上一篇</a>
-  {% endif %}
-
-  {% if page.next.url %}
-  <a class="btn btn-primary float-right"
-     href="{{ page.next.url | prepend: site.baseurl | replace: '//', '/' }}"
-     data-toggle="tooltip"
-     data-placement="top"
-     title="{{ page.next.title }}">下一篇</a>
-  {% endif %}
-
-</div>
-
-      </div>
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | relative_url }}">
+<main class="reader" id="reader">
+  <div class="reader-progress" aria-hidden="true"></div>
+  <article class="reader-article">
+    <div class="reader-actions">
+      <button class="reader-save" type="button" aria-pressed="false" hidden
+              data-path="{{ page.url | relative_url | escape }}" data-title="{{ page.title | escape }}"
+              data-section="{{ page.section | escape }}">收藏</button>
+      <a href="{{ '/saved/' | relative_url }}">我的阅读</a>
+      <button class="reader-resume" type="button" hidden>继续上次阅读</button>
+      <span class="reading-status" role="status"></span>
     </div>
-  </div>
+    <div class="post-content" id="post-body">
+      {{ content }}
+    </div>
+    {% include related.html %}
+  </article>
 
-<script src="{{ '/assets/js/copy-code.js' | relative_url }}"></script>
-<script src="{{ '/assets/js/table-scroll.js' | relative_url }}"></script>
+  <aside class="reader-outline" hidden>
+    <button type="button" aria-controls="reader-toc" aria-expanded="false">目录</button>
+    <nav id="reader-toc" aria-label="文章目录">
+      <strong>文章目录</strong>
+    </nav>
+  </aside>
+  <button class="reader-top" type="button" aria-label="返回顶部" title="返回顶部" hidden>↑</button>
+</main>
+<script defer src="{{ '/assets/js/table-scroll.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/copy-code.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/reading-list.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/reader.js' | relative_url }}"></script>

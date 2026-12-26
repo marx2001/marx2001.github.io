@@ -1,5 +1,0 @@
-VESTA
-↓
-VRML (.wrl)
-↓
-Blender

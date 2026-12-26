@@ -1,2 +1,0 @@
-
-LWRITE_UNK = .TRUE.

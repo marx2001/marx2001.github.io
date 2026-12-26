@@ -1,1 +1,0 @@
-wannsymm.x ws.in

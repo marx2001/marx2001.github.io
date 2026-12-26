@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "(建模流程)Materials Studio 2023 手动搭建 Cs₃V₉Te₁₃ 晶体结构"
+title: "Materials Studio 2023 手动搭建 Cs₃V₉Te₁₃ 晶体结构"
 subtitle: "Experience Sharing"
 background: '/img/bg-sci-note.jpg'
 categories: sci-note

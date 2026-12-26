@@ -1,0 +1,33 @@
+---
+layout: default
+title: 我的阅读
+permalink: /saved/
+description: 在本机回顾收藏的文章和最近阅读的笔记。
+---
+<link rel="stylesheet" href="{{ '/assets/css/reading-list.css' | relative_url }}">
+{% assign notes_section = site.data.sections['sci-note'] %}
+<main class="wrap reading-list" data-notes="{{ site.data.section_posts[notes_section] | jsonify | escape }}">
+  <h1>我的阅读</h1>
+  <p class="reading-storage">收藏和最近 100 篇阅读记录仅保存在当前浏览器。</p>
+  <noscript>请启用 JavaScript 查看本机收藏与阅读历史。</noscript>
+  <div class="reading-switch" role="group" aria-label="阅读列表" hidden>
+    <button type="button" data-list="saved" aria-pressed="true">收藏 <span></span></button>
+    <button type="button" data-list="history" aria-pressed="false">阅读历史 <span></span></button>
+  </div>
+  <div class="history-options" hidden>
+    <label><input type="checkbox" name="record">记录阅读历史</label>
+    <button type="button" id="clear-history">清空历史</button>
+    <div class="clear-confirmation" hidden>
+      <span>清空全部历史及对应的续读位置？收藏会保留。</span>
+      <button type="button" id="cancel-clear">取消</button>
+      <button type="button" id="confirm-clear">确认清空</button>
+    </div>
+  </div>
+  <p class="reading-status" role="status"></p>
+  <ul class="reading-items" aria-label="收藏"></ul>
+  <div class="reading-empty" hidden>
+    <p></p>
+    <a href="{{ '/archive/' | relative_url }}">浏览文章归档 →</a>
+  </div>
+</main>
+<script defer src="{{ '/assets/js/reading-list.js' | relative_url }}"></script>

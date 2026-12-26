@@ -4,3 +4,26 @@ node_modules
 Gemfile.lock
 *.gem
 .backups/
+
+# 个人材料仅在本地保存
+/academic-cv-altacv/
+/academic-cv-latex/
+/phd-application-handbook-tex/
+/博士申请_个人陈述/
+/博士申请_个人陈述*.zip
+/tmp/
+/output/
+/img/**/*.db
+/img/**/*.ipynb
+/img/**/*.nb
+.jekyll-cache/
+.bundle/
+.env
+.env.*
+.dev.vars*
+.wrangler/
+*.sqlite*
+__pycache__/
+*.pyc
+
+/_tools/visits/wrangler.toml

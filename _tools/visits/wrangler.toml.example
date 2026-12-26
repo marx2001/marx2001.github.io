@@ -1,0 +1,21 @@
+name = "blog-visits"
+main = "worker.mjs"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE_ORIGIN = "https://marx2001.github.io"
+VISITS_RETENTION_DAYS = "7"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blog-visits"
+database_id = "REPLACE_WITH_D1_ID"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[observability]
+enabled = false

@@ -1,0 +1,31 @@
+<p class="academic-lead">{{ profile.bio[lang] }}</p>
+<div class="academic-research-list">
+  <section>
+    {% if lang == 'zh' %}
+      <h2>二维多铁材料</h2>
+      <div>
+        <p>铁电极化翻转时，磁性和谷极化会如何变化？我用第一性原理计算比较两种极化方向下的能带、谷劈裂和磁交换参数，研究电场调控自旋纹理的可能性。</p>
+        <a href="{{ '/publications/' | relative_url }}">阅读 TcIrGe₂Se₆ 与 MoPtSn₂S₆ 论文 →</a>
+      </div>
+    {% else %}
+      <h2>2D multiferroics</h2>
+      <div>
+        <p>How does switching ferroelectric polarization affect magnetism and valley polarization? I compare band structures, valley splittings and magnetic exchange for opposite polarizations to explore electrical control of spin textures.</p>
+        <a href="{{ '/publications/' | relative_url }}{{ url_suffix }}">Papers on TcIrGe₂Se₆ and MoPtSn₂S₆ →</a>
+      </div>
+    {% endif %}
+  </section>
+  <section>
+    {% if lang == 'zh' %}
+      <h2>拓扑物态与机器学习</h2>
+      <div>
+        <p>紧束缚模型中的哪些参数会改变自旋陈数？我用机器学习识别不同的拓扑相，并结合能隙和自旋陈数的变化，研究发生拓扑相变的条件。</p>
+      </div>
+    {% else %}
+      <h2>Topology and machine learning</h2>
+      <div>
+        <p>Which parameters in a tight-binding model change the spin Chern number? I use machine learning to identify topological phases and examine how the band gap and spin Chern number change across phase transitions.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>

@@ -1,1 +1,0 @@
-jekyll-paginate-v2

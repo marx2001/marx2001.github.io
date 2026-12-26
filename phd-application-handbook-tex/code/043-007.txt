@@ -1,2 +1,0 @@
-bundle -v
-jekyll -v

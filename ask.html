@@ -1,0 +1,42 @@
+---
+layout: default
+title: 笔记问答
+permalink: /ask/
+description: 在博客笔记中查找答案，回到原文核对。
+---
+<link rel="stylesheet" href="{{ '/assets/css/search.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/ask.css' | relative_url }}">
+<main class="site-search notebook-ask" data-index="{{ '/search.json' | relative_url }}">
+  <h2>笔记问答</h2>
+  <form action="{{ page.url | relative_url }}" method="get" role="search">
+    <div class="query-bar">
+      <input id="search-input" type="search" name="q" aria-label="向笔记提问" placeholder="想从笔记中了解什么？" autocomplete="off" required maxlength="180">
+      <button type="submit">提问</button>
+    </div>
+  </form>
+  <div class="questions">
+    <button type="button">如何用 VASP 计算能带？</button>
+    <button type="button">怎样使用 TB2J 计算 DMI？</button>
+    <button type="button">量子力学里的角动量是什么？</button>
+  </div>
+  <noscript>请启用 JavaScript 查看原文摘答。</noscript>
+  <div class="ask-status" role="status"></div>
+  <section class="ask-output" hidden>
+    <h3>原文摘答</h3>
+    <div class="extract"></div>
+    <div class="generated" aria-live="polite" hidden></div>
+    <h3>参考笔记</h3>
+    <div class="evidence"></div>
+  </section>
+  <div class="ask-links">
+    <a href="{{ '/search/' | relative_url }}">在站内搜索 →</a>
+    <details>
+      <summary>使用本机 AI 整理答案</summary>
+      <p>首次使用会从 Hugging Face 和 GitHub 下载数百 MB 的模型文件，需要 WebGPU 和约 1.1 GB 显存。问题和笔记在浏览器内处理。</p>
+      <button class="model-button" type="button">加载 Qwen2.5 0.5B</button>
+      <span class="model-status" role="status"></span>
+    </details>
+  </div>
+</main>
+<script defer src="{{ '/assets/js/retrieval.js' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/js/ask.js' | relative_url }}"></script>

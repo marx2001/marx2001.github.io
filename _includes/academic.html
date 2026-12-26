@@ -1,0 +1,37 @@
+{% assign profile = site.data.academic %}
+{% assign section = page.academic_section %}
+{% assign languages = "zh,en" | split: "," %}
+{% assign current = profile.sections | where: "id", section | first %}
+<link rel="stylesheet" href="{{ '/assets/css/academic.css' | relative_url }}">
+<main class="academic academic-{{ section }}" id="academic">
+  <div class="academic-bar">
+    <nav aria-label="学术主页 / Academic pages">
+      {% for item in profile.sections %}
+        {% assign destination = '/' | append: item.id | append: '/' %}
+        <a href="{{ destination | relative_url }}" data-ac-link{% if item.id == section %} aria-current="page"{% endif %}>
+          <span lang="zh" data-ac-content>{{ item.zh }}</span><span lang="en" data-ac-content hidden>{{ item.en }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    <div class="academic-languages" role="group" aria-label="语言 / Language" hidden>
+      <button type="button" lang="zh" data-ac-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" lang="en" data-ac-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+
+  {% for lang in languages %}
+    {% assign url_suffix = "" %}
+    {% if lang == "en" %}{% assign url_suffix = "?lang=en" %}{% endif %}
+    <div lang="{{ lang }}" data-ac-content data-ac-title="{{ current[lang] }} · {{ profile.name[lang] }}"{% if lang == "en" %} hidden{% endif %}>
+      {% unless section == "about" %}
+        <h1>{{ current[lang] }}</h1>
+      {% endunless %}
+      {% case section %}
+        {% when "about" %}{% include academic-about.html %}
+        {% when "research" %}{% include academic-research.html %}
+        {% when "publications" %}{% include academic-publications.html %}
+      {% endcase %}
+    </div>
+  {% endfor %}
+</main>
+<script src="{{ '/assets/js/academic.js' | relative_url }}" defer></script>

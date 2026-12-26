@@ -4,7 +4,7 @@ categories: sci-note
 layout: post
 permalink: /sci-note_posts/20260904-vesta-blender
 subtitle: Experience Sharing
-title: (绘图教程) VESTA 到 Blender 的二维材料3D论文原子结构绘图教程
+title: VESTA 到 Blender 的二维材料3D论文原子结构绘图教程
 ---
 
 \##

@@ -6,10 +6,19 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-8 col-md-10 mx-auto">
+        <nav class="extra-links" aria-label="更多入口">
+          <a href="{{ '/topics/' | relative_url }}">专题</a>
+          <a href="{{ '/graph/' | relative_url }}">知识图谱</a>
+          <a href="{{ '/ask/' | relative_url }}">笔记问答</a>
+          <a href="{{ '/saved/' | relative_url }}">我的阅读</a>
+          <a href="{{ '/code/' | relative_url }}">代码库</a>
+          <a href="{{ '/archive/' | relative_url }}">归档</a>
+          <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+        </nav>
         <ul class="list-inline text-center">
           {% if site.email %}
           <li class="list-inline-item">
-            <a href="mailto:{{ site.email | encode_email }}">
+            <a aria-label="Email" href="mailto:{{ site.email | encode_email }}">
               <span class="fa-stack fa-lg">
                 <i class="fas fa-circle fa-stack-2x"></i>
                 <i class="far fa-envelope fa-stack-1x fa-inverse"></i>
@@ -49,7 +58,7 @@
           {% endif %}
           {% if site.github_username %}
           <li class="list-inline-item">
-            <a href="https://github.com/{{ site.github_username }}">
+            <a aria-label="GitHub" href="https://github.com/{{ site.github_username }}">
               <span class="fa-stack fa-lg">
                 <i class="fas fa-circle fa-stack-2x"></i>
                 <i class="fab fa-github fa-stack-1x fa-inverse"></i>
@@ -68,6 +77,9 @@
           </li>
           {% endif %}
         </ul>
+        <div class="visit-notice" hidden>
+          访问统计仅记录 IP、页面和时间，保留 7 天。<button type="button"></button>
+        </div>
         <p class="copyright text-muted">Copyright &copy; {{ site.author }} {{ 'now' | date: "%Y" }}</p>
       </div>
     </div>

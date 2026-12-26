@@ -1,2 +1,0 @@
-
-pip install TB2J==0.9.0 -i https://pypi.tuna.tsinghua.edu.cn/simple

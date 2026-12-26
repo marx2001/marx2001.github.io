@@ -1,0 +1,19 @@
+<header class="home-cover">
+  {% assign cover_states = 'open,compact' | split: ',' %}
+  {% for state in cover_states %}
+    <div class="home-{{ state }}"{% if state == 'compact' %} aria-hidden="true"{% endif %}>
+      <div class="container">
+        <img src="{{ include.image | relative_url }}" alt="" width="1400" height="720" fetchpriority="high">
+        <div class="home-intro">
+          {% if state == 'open' %}
+            <h1 class="cover-title">{{ include.heading | escape }}</h1>
+          {% else %}
+            <span class="cover-title">{{ include.heading | escape }}</span>
+          {% endif %}
+          {% if include.subtitle %}<p>{{ include.subtitle | escape }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</header>
+<script defer src="{{ '/assets/js/home.js' | relative_url }}"></script>

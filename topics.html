@@ -1,0 +1,21 @@
+---
+layout: default
+title: 专题知识库
+permalink: /topics/
+---
+<main class="wrap page-x">
+  <header class="page-intro"><h1>专题知识库</h1><p>按研究方向和学习顺序查找笔记 · <a href="{{ '/graph/' | relative_url }}">打开知识图谱 →</a></p></header>
+  <div class="topic-grid">
+    {% for pair in site.data.topics %}
+      {% assign topic = pair[1] %}
+      {% assign key = pair[0] %}
+      <a href="{{ '/topics/' | append: pair[0] | append: '/' | relative_url }}" class="topic-row">
+        <span class="topic-glyph" aria-hidden="true">{% include symbol.html name=key %}</span>
+        <div><h2>{{ topic.name }}</h2><p>{{ topic.description }}</p></div>
+        <small>{{ topic.articles.size }} 篇 ↗</small>
+      </a>
+    {% endfor %}
+  </div>
+  <h2 class="section-head">所有栏目</h2>
+  <nav class="category-links">{% for section in site.data.sections %}<a href="{{ '/' | append: section[0] | append: '/' | relative_url }}">{{ section[1] }}</a>{% endfor %}</nav>
+</main>

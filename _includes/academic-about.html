@@ -1,0 +1,37 @@
+<section class="academic-intro">
+  <div>
+    <h1>{{ profile.name[lang] }}{% if lang == 'zh' %} <small lang="en">Ruixiao Ma</small>{% endif %}</h1>
+    <p class="academic-role">{{ profile.role[lang] }}</p>
+    <p class="academic-lead">{{ profile.bio[lang] }}</p>
+    <div class="academic-actions">
+      <a href="https://github.com/{{ site.github_username }}">GitHub ↗</a>
+    </div>
+  </div>
+  <figure>
+    <img src="{{ '/assets/academic/tts.png' | relative_url }}" width="990" height="602"
+         alt="{% if lang == 'zh' %}紧束缚模型沿高对称路径的自旋分辨能带，红色实线表示自旋向上，蓝色实线表示自旋向下。两种颜色相接的部分表示能带重合。{% else %}Spin-resolved bands of a tight-binding model along a high-symmetry path. Solid red lines show spin-up states and solid blue lines show spin-down states. Two colors sharing a line indicate overlapping bands.{% endif %}">
+    <figcaption class="academic-legend">
+      <span>{% if lang == 'zh' %}自旋向上{% else %}Spin up{% endif %}</span>
+      <span>{% if lang == 'zh' %}自旋向下{% else %}Spin down{% endif %}</span>
+    </figcaption>
+  </figure>
+</section>
+<div class="academic-columns">
+  <section>
+    <h2>{% if lang == 'zh' %}教育经历{% else %}Education{% endif %}</h2>
+    {% include academic-education.html %}
+  </section>
+  <section>
+    <h2>{% if lang == 'zh' %}研究进展{% else %}Research milestones{% endif %}</h2>
+    <ol class="academic-timeline">
+      {% for paper in profile.papers %}
+        <li>
+          <a class="academic-citation" href="{{ '/publications/' | relative_url }}{{ url_suffix }}#{{ paper.key }}">
+            <span>{{ paper.year }}.{{ paper.month }} · {{ paper.journal }}</span>
+            <strong lang="en">{{ paper.title }}</strong>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>

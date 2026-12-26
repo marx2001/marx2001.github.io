@@ -1,0 +1,14 @@
+<header class="masthead{% if include.art %} illustrated-banner{% endif %}"{% unless include.art %} style="background-image: url('{{ include.image | relative_url }}')"{% endunless %}>
+  {% unless include.art %}<div class="overlay"></div>{% endunless %}
+  <div class="container">
+    {% if include.art %}<img src="{{ include.art | relative_url }}" alt="" width="1400" height="720" fetchpriority="high">
+    {% endif %}<div class="row">
+      <div class="{% if include.art %}col-6{% else %}col-lg-8 col-md-10 mx-auto{% endif %}">
+        <div class="page-heading">
+          <h1>{{ include.heading }}</h1>
+          {% if include.subtitle %}<span class="subheading">{{ include.subtitle }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

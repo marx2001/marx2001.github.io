@@ -1,25 +1,55 @@
-title:              Mr.X's Blog
-email:              2254750892@qq.com
-description:        建议使用电脑版以获得最佳阅览体验（页面比例100%最佳）
-author:             Mrx
-baseurl:            ""
-url:                "https://marx2001.github.io"
+title: Mr.X's Blog
+email: 2254750892@qq.com
+description:        凝聚态物理、第一性原理与机器学习笔记
+author: Mrx
+baseurl: ""
+url: "https://marx2001.github.io"
+github_username: marx2001
 
-# Social Profiles
-github_username:    marx2001
-
-# Build settings
-markdown:           kramdown
-
+markdown: kramdown
+kramdown:
+  input: MathGFM
 plugins:
   - jekyll-feed
   - jekyll-paginate-v2
-  - jekyll-sitemap
+
+# 仅在部署私有统计服务后填写，不能在这里存放管理密码。
+visits_endpoint: ""
+
+# 填写文章链接末段，按顺序置顶。也可以在单篇文章中设置 pinned: true。
+pinned_posts: []
+
+
+# 仅发布站点内容。简历源文件、申请材料、编译产物和临时预览保留在工作区。
+exclude:
+  - academic-cv-altacv
+  - academic-cv-latex
+  - phd-application-handbook-tex
+  - 博士申请_个人陈述
+  - "*.zip"
+  - tmp
+  - output
+  - bin
+  - _tools
+  - "img/**/*.db"
+  - "img/**/*.ipynb"
+  - "img/**/*.nb"
+  - Gemfile
+  - Gemfile.lock
+  - package.json
+  - package-lock.json
+  - jekyll-theme-clean-blog.gemspec
+  - node_modules
+  - vendor
+  - screenshot.png
+  - README.md
+  - LICENSE
 
 pagination:
   enabled: true
   per_page: 5
   permalink: "/page:num/"
+  sort_field: recent_rank
   sort_reverse: true
 
 autopages:

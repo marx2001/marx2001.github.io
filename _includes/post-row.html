@@ -1,0 +1,17 @@
+<div class="post-preview">
+  <a href="{{ post.url | relative_url }}">
+    <h2 class="post-title">{% if post.pinned %}<span class="pinned">置顶</span>{% endif %}{{ post.title | escape }}</h2>
+    {% if post.digest_text and post.digest_text != empty %}
+      <p class="post-digest">{{ post.digest_text | escape }}</p>
+    {% endif %}
+  </a>
+  <p class="post-meta">
+    {% if include.recent and post.last_modified_at %}
+      Updated on {{ post.last_modified_at | date: "%B %d, %Y" }}
+    {% else %}
+      Posted on {{ post.date | date: "%B %d, %Y" }}
+    {% endif %}
+    · {% include read_time.html content=post.content %}
+  </p>
+</div>
+{% unless forloop.last %}<hr>{% endunless %}

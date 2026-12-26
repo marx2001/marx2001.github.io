@@ -1,0 +1,10 @@
+- name: 利用 Wannier 验证超超交换路径
+  slugs: [20260204-super1, 20260206-super2, 20260207-super3, 20260208-super4]
+- name: 机器学习基础与应用
+  slugs: [20260321-ML1, 20260321-ML2, 20260321-ML3, 20260323-ML4, 20260323-ML5]
+- name: 线性代数
+  slugs: [20261015-linear1, 20261016-linear2, 20261016-linear3]
+- name: 量子力学
+  slugs: [20260316quantum1, 20261020-quantum-framework, 20261125quantum-formalism, 20261125quantum-angular-momentum, 20261210-quantum-angular-momentum, 20261210-quantum-angular-momentum-coupling, 20261214-quantum-dynamics, 20261214-quantum-uncertainty-principle, 20261215-quantum-symmetry-conservation]
+- name: 交错磁自旋陈数复现
+  slugs: [20260909-altermagnetic-paper-code-index, 20260909-altermagnetic-lieb-code, 20260909-altermagnetic-fes-code, 20260909-altermagnetic-tts-global-code, 20260909-altermagnetic-tts-mass-code, 20260909-altermagnetic-edge-hall-code]

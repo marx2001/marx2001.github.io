@@ -1,0 +1,43 @@
+---
+layout: default
+title: 科研代码库
+permalink: /code/
+description: 交错磁自旋陈数研究中的 Python 源码与复现笔记
+---
+<main class="wrap page-x">
+  <header class="page-intro">
+    <h1>科研代码库</h1>
+    <p>交错磁自旋陈数研究 · {{ site.data.scripts.size }} 份 Python 源文件</p>
+    <a href="{{ '/sci-note_posts/20260909-altermagnetic-paper-code-index/' | relative_url }}">查看复现顺序、数据来源与图件对应关系 ↗</a>
+  </header>
+  <p class="library-guide">脚本保留归档时的文件名和路径。运行前请按对应笔记准备数据、修改项目根目录，并核对依赖及参数。下载仅含源码。</p>
+  <label class="library-input">查找脚本<input type="search" id="library-query" placeholder="输入脚本名、用途或依赖" autocomplete="off"></label>
+  <div class="library-message" role="status"></div>
+  {% assign groups = site.data.scripts | group_by: 'page' %}
+  {% for group in groups %}
+    {% assign first = group.items.first %}
+    <section class="script-group">
+      <h2><a href="{{ first.page | relative_url }}">{{ first.title }} ↗</a></h2>
+      <p>更新于 {{ first.date | date: '%Y-%m-%d' }} · {{ group.items.size }} 份文件</p>
+      {% for item in group.items %}
+        <article class="source-row">
+          <div>
+            <h3>{{ item.purpose | escape }}</h3>
+            <a class="source-name" href="{{ '/code/files/' | append: item.file | append: '.txt' | relative_url }}">{{ item.file }}</a>
+            <details><summary>代码信息</summary>
+              {% if item.libraries.size > 0 %}检测到的导入模块 · {{ item.libraries | join: ' / ' }}<br>{% endif %}
+              SHA-256 · {{ item.sha }}
+            </details>
+          </div>
+          <div class="source-tools">
+            <button type="button">复制</button>
+            <a href="{{ '/code/files/' | append: item.file | append: '.txt' | relative_url }}" download="{{ item.file }}">下载 .py</a>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endfor %}
+  <h2 class="section-head">更多脚本笔记</h2>
+  {% for post in site.posts %}{% if post.script_note or post.title contains '脚本' %}{% include note-link.html item=post %}{% endif %}{% endfor %}
+</main>
+<script defer src="{{ '/assets/js/library.js' | relative_url }}"></script>

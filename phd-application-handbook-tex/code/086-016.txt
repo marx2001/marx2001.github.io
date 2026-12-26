@@ -1,5 +1,0 @@
-File
-→
-Export Data
-→
-VRML

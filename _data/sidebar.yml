@@ -1,0 +1,12 @@
+life:
+  title: 往期日志
+  picks: [20261015-life, 20260227-life, 20250922-log]
+sci-log:
+  title: 往期日志
+  picks: [20260519-sci-log, 20260111-sci-log, 20250923-sci-log]
+reading:
+  title: 延伸阅读
+  picks: [20251229-xinde, "20251230456", 20260205-fatband, 20260904-vesta-blender]
+writing:
+  title: 创作参考
+  picks: [20261120-agent, 20261020-quantum-framework, 20250929-2D]

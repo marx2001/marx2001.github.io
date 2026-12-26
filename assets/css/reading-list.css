@@ -1,0 +1,75 @@
+.reading-list {
+  max-width: 830px;
+  padding: 0 0 60px;
+  color: var(--ink);
+}
+.reading-list h1 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 3.3vw, 40px);
+}
+.reading-list :is(button, label, small, p) {
+  font: 15px/1.6 var(--sans);
+}
+.reading-list p { color: var(--muted); margin: 8px 0 24px; }
+.reading-list button {
+  border: 0;
+  padding: 8px 0;
+  color: #526879;
+  background: transparent;
+  cursor: pointer;
+}
+.reading-list :is(a, button):hover { color: var(--sea); }
+.reading-switch {
+  display: flex;
+  gap: 32px;
+  border-bottom: 1px solid var(--rule);
+}
+.reading-switch button {
+  padding: 10px 0;
+  font-size: 17px;
+  font-weight: 650;
+  border-bottom: 2px solid transparent;
+}
+.reading-switch button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: #00768f;
+}
+.reading-switch span { margin-left: 3px; font-size: 14px; }
+.history-options, .clear-confirmation, .reading-items li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.history-options, .clear-confirmation { flex-wrap: wrap; row-gap: 6px; }
+.history-options { padding-top: 14px; }
+.history-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  cursor: pointer;
+}
+.history-options input { width: 16px; height: 16px; accent-color: var(--sea); }
+.clear-confirmation { font-size: 15px; }
+.clear-confirmation #confirm-clear { color: #a73423; }
+.reading-list .reading-status { color: #00738b; margin: 14px 0 0; }
+.reading-status:empty { display: none; }
+.reading-items { list-style: none; margin: 0; padding: 0; }
+.reading-items li { padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.reading-items a {
+  min-width: 0;
+  font: 700 clamp(18px, 2.4vw, 23px)/1.45 var(--sans);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.reading-items small {
+  display: block;
+  font-size: 14px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.reading-items button { flex-shrink: 0; font-size: 14px; }
+.reading-empty { padding: 42px 0; text-align: center; }
+.reading-empty p { margin-bottom: 16px; }
+.reading-empty a { font-size: 16px; color: #00768f; }

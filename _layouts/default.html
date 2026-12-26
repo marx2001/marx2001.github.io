@@ -8,6 +8,28 @@
 
   {% include navbar.html %}
 
+  {% if page.academic_section %}
+    {% if page.academic_section == 'about' %}
+      {% include banner.html art="/assets/covers/about.webp" heading="About Me" subtitle="This is who I am." %}
+    {% else %}
+      {% include banner.html image="/img/bg-about.jpg" heading="Research" %}
+    {% endif %}
+  {% elsif page.url == '/search/' %}
+    {% include banner.html art="/assets/covers/search.webp" heading="Search" subtitle="Search what you want" %}
+  {% elsif page.url == '/ask/' %}
+    {% include banner.html art="/assets/covers/sci-note.webp" heading="Ask" %}
+  {% elsif page.url == '/graph/' %}
+    {% include banner.html art="/assets/covers/sci-log.webp" heading="Map" %}
+  {% elsif page.url == '/saved/' %}
+    {% include banner.html art="/assets/covers/reading.webp" heading="Saved" %}
+  {% elsif page.url == '/code/' %}
+    {% include banner.html image="/img/bg-sci-note.jpg" heading="Code" %}
+  {% elsif page.url == '/archive/' %}
+    {% include banner.html image="/img/bg-sci-log.jpg" heading="Archive" %}
+  {% elsif page.url contains '/topics/' %}
+    {% include banner.html image="/img/bg-reading.jpg" heading="Topics" %}
+  {% endif %}
+
   {{ content }}
 
   {% include footer.html %}

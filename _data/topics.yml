@@ -1,0 +1,40 @@
+vasp:
+  name: 第一性原理计算
+  description: 从结构优化到能带、态密度与轨道投影
+  match: VASP|结构优化|能带|态密度|Pyprocar|投影|第一性原理|缺陷|晶体结构|铁电|铁磁|ferro|monolayer|bilayer
+  start: [20250926-geo1, 20250924-band, 20250924-dos, 20250924-pbands]
+magnetism:
+  name: 磁性与交换相互作用
+  description: 磁交换参数、DMI 与超超交换路径
+  match: 交换|磁参数|磁耦合|自旋|磁各向异性|DMI|MAE|TB2J|斯格明子|磁性
+  start: [20250925-J, 20260610, 20260708DMI, 20260204-super1]
+topology:
+  name: 拓扑物理
+  description: 紧束缚模型、边缘态与自旋陈数
+  match: 拓扑|Wannier|pyw90|pwy90|紧束缚|表面态|pythTB|irvsp|ir2TB|陈数|Berry|贝里|pybinding|哈密顿|vasp2kp|角态|^TTS|^FES|^Lieb
+  start: [20251206-w, 20251121-w, 20261120-higher-order-topology, 20260909-altermagnetic-paper-code-index]
+ml:
+  name: 机器学习
+  description: 参数优化、拓扑相界识别与原子势
+  match: 机器学习|optuna|MLFF|拓扑标注
+  start: [20260321-ML1, 20260321-ML2, 20260321-ML3, 20260323-ML4, 20260323-ML5]
+math:
+  name: 数学基础
+  description: 高等数学与线性代数的几何直觉
+  match: 高等数学|线性|系数推导|函数与极限
+  start: [20260316math, 20261015-linear1, 20261016-linear2, 20261016-linear3]
+quantum:
+  name: 量子力学
+  description: 从态矢量与算符到角动量和对称性
+  match: 量子力学|量子动力学
+  start: [20260316quantum1, 20261020-quantum-framework, 20261125quantum-formalism, 20261210-quantum-angular-momentum, 20261210-quantum-angular-momentum-coupling, 20261214-quantum-dynamics, 20261214-quantum-uncertainty-principle, 20261215-quantum-symmetry-conservation]
+graphics:
+  name: 科研绘图
+  description: Blender、VESTA 与论文图件制作
+  match: 绘制|绘图|blender|论文图片|Latex|可视化
+  start: [20260904-vesta-blender, 20260307-blender, 20260205-fatband]
+automation:
+  name: 科研自动化
+  description: 高通量脚本、集群计算与工作流
+  match: Agent|自动化|集群|高通量|脚本|网站维护
+  start: [20250923-scripts, 20250926-scripts, 20250924-scripts, 20261120-agent]

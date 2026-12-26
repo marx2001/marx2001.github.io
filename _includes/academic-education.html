@@ -1,0 +1,9 @@
+<ol class="academic-timeline">
+  {% for entry in profile.education %}
+    <li>
+      <span>{{ entry.dates[lang] }}</span>
+      <strong>{{ entry.institution[lang] }}</strong>
+      {{ entry.degree[lang] }}
+    </li>
+  {% endfor %}
+</ol>

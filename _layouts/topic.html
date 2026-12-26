@@ -1,0 +1,21 @@
+---
+layout: default
+---
+{% assign topic = site.data.topics[page.topic] %}
+<main class="wrap page-x">
+  <header class="page-intro">
+    <a href="{{ '/topics/' | relative_url }}">← 全部专题</a>
+    <h1>{{ topic.name }}</h1>
+    <p>{{ topic.description }} · {{ topic.articles.size }} 篇</p>
+  </header>
+  <h2 class="section-head">推荐阅读顺序</h2>
+  <ol class="sequence">
+    {% for entry in topic.articles limit:topic.intro_count %}
+      <li><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></li>
+    {% endfor %}
+  </ol>
+  {% if topic.articles.size > topic.intro_count %}
+    <h2 class="section-head">延伸阅读</h2>
+    {% for entry in topic.articles offset:topic.intro_count %}{% include note-link.html item=entry %}{% endfor %}
+  {% endif %}
+</main>

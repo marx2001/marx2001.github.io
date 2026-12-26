@@ -1,0 +1,49 @@
+sections:
+  - { id: about, zh: 关于我, en: Profile }
+  - { id: research, zh: 研究方向, en: Research }
+  - { id: projects, zh: 研究项目, en: Projects }
+  - { id: publications, zh: 学术论文, en: Publications }
+
+name: { zh: 马睿骁, en: Ruixiao Ma }
+role:
+  zh: 浙江理工大学 · 物理学硕士研究生
+  en: Graduate student in physics at Zhejiang Sci-Tech University
+bio:
+  zh: 我的研究方向是二维多铁材料和基于紧束缚模型的机器学习。
+  en: I study two-dimensional multiferroics and apply machine learning to tight-binding models.
+education:
+  - dates: { zh: 2024 至今, en: 2024 – present }
+    institution: { zh: 浙江理工大学, en: Zhejiang Sci-Tech University }
+    degree: { zh: 物理学 · 硕士在读，预计 2027 年毕业, en: M.Sc. in Physics, expected 2027 }
+  - dates: { zh: 2020 – 2024, en: 2020 – 2024 }
+    institution: { zh: 北京工商大学, en: Beijing Technology and Business University }
+    degree: { zh: 光电信息科学与工程 · 理学学士, en: B.Sc. in Optoelectronic Information Science and Engineering }
+
+papers:
+  - key: Ma2026Pt
+    title: Pt-Substitution-Induced Chiral Spin Textures in a Two-Dimensional Multiferroic Monolayer
+    authors: [Ruixiao Ma, Zheng Chen, Zhen Sun, Xiaoping Wu, Changsheng Song]
+    journal: The Journal of Physical Chemistry C
+    year: 2026
+    month: 12
+    volume: 130
+    issue: 51
+    pages: '18149–18157'
+    doi: 10.1021/acs.jpcc.6c05423
+    summary:
+      zh: 第一性原理计算表明，用 Pt 取代单层 Mo₂Sn₂S₆ 中的部分 Mo 后，形成的 MoPtSn₂S₆ 更倾向于铁磁有序。在外磁场下，翻转铁电极化可以改变斯格明子的手性。
+      en: Our first-principles calculations show that replacing half of the Mo atoms in monolayer Mo₂Sn₂S₆ with Pt favors ferromagnetic order in MoPtSn₂S₆. In an applied magnetic field, reversing the ferroelectric polarization switches the chirality of skyrmions.
+  - key: Ma2026Ferroelectric
+    title: Ferroelectric control of magnetism, valley polarization, and skyrmions in monolayer TcIrGe₂Se₆
+    bib_title: 'Ferroelectric control of magnetism, valley polarization, and skyrmions in monolayer {TcIrGe$_2$Se$_6$}'
+    authors: [Ruixiao Ma, Zhangtong Ying, Zirui Zhang, Qiuyao Zhang, Xinyuan Guan, Shiwei Zhu, Xiaoping Wu, Changsheng Song]
+    journal: Physical Review B
+    year: 2026
+    month: 10
+    volume: 114
+    issue: 19
+    pages: '194402'
+    doi: 10.1103/9ctp-k5h4
+    summary:
+      zh: 我们预测单层 TcIrGe₂Se₆ 中的铁电性、铁磁性和自发谷极化可以共存。翻转铁电极化会使谷劈裂变号，并反转 Dzyaloshinskii–Moriya 相互作用的手性。
+      en: We predict that ferroelectricity, ferromagnetism and spontaneous valley polarization coexist in monolayer TcIrGe₂Se₆. Reversing the ferroelectric polarization reverses the sign of the valley splitting and the chirality of the Dzyaloshinskii–Moriya interaction.

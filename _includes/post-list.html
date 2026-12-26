@@ -1,0 +1,11 @@
+<div class="home-section">
+  <h2>最近更新</h2>
+  {% if include.category %}
+    <a href="{{ '/archive/' | relative_url }}?year={{ include.posts.first.date | date: '%Y' }}&amp;category={{ include.category | url_encode }}">本栏归档 →</a>
+  {% else %}
+    <a href="{{ '/archive/' | relative_url }}">文章归档 →</a>
+  {% endif %}
+</div>
+{% for post in include.posts limit:site.pagination.per_page %}
+  {% include post-row.html recent=true %}
+{% endfor %}

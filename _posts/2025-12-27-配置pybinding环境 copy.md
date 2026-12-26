@@ -1,9 +1,10 @@
 ---
 layout: post
-title: "(原创脚本)角态验证1-配置pybinding环境-Ubuntu系统配置"
+title: "角态验证1-配置pybinding环境-Ubuntu系统配置"
 subtitle: "Experience Sharing"
 background: '/img/bg-sci-note.jpg'
 categories: sci-note
+script_note: true
 permalink: /sci-note_posts/20251227-pybinding
 ---
 
