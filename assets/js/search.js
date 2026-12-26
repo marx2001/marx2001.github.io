@@ -127,6 +127,10 @@
     output.append(item);
   }
 
+  function present(matches, paged = false) {
+    root.dispatchEvent(new CustomEvent('search-results', {detail:{matches,paged}}));
+  }
+
   function render() {
     const text = field.value.trim().replace(/\s+/g, ' ');
     const { category, year, tag } = form.elements;
@@ -139,8 +143,8 @@
       }
       count.textContent = '';
       output.replaceChildren();
-      pages.hidden = true;
-      history.replaceState(null, '', location.pathname);
+      present(null);
+      history.replaceState(null, '', location.pathname + location.hash);
       if (!filtersReady) load('catalog');
       return;
     }
@@ -162,7 +166,7 @@
     output.replaceChildren();
     for (const hit of hits.slice(start, start + perPage)) renderPost(hit, terms);
 
-    pages.hidden = totalPages === 1;
+    present(hits.map(hit => hit.post.url), totalPages > 1);
     pages.querySelector('span').textContent = page + ' / ' + totalPages;
     pages.querySelector('[data-step="-1"]').disabled = page === 1;
     pages.querySelector('[data-step="1"]').disabled = page === totalPages;
@@ -172,13 +176,14 @@
       if (form.elements[name].value) state.set(name, form.elements[name].value);
     }
     if (page > 1) state.set('page', page);
-    history.replaceState(null, '', location.pathname + (state.toString() ? '?' + state : ''));
+    history.replaceState(null, '', location.pathname + (state.toString() ? '?' + state : '') + location.hash);
   }
 
   function search() {
     clearTimeout(timer);
     page = 1;
     updateAskLink();
+    root.dispatchEvent(new CustomEvent('search-query'));
     render();
   }
 
@@ -219,6 +224,7 @@
 
   async function load(kind) {
     const label = kind === 'index' ? '全文索引' : '筛选选项';
+    if (kind === 'index') root.querySelector('.search-summary').hidden = false;
     count.textContent = '正在加载' + label + '…';
     if (pending?.kind === kind) return;
     pending?.controller.abort();
@@ -237,6 +243,7 @@
     } catch {
       if (controller.signal.aborted) return;
       pending = null;
+      root.querySelector('.search-summary').hidden = false;
       count.textContent = label + '加载失败。';
       const retry = document.createElement('button');
       retry.type = 'button';

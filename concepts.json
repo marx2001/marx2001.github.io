@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /learning/concepts.json
+---
+{{ site.data.concept_index | jsonify }}

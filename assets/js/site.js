@@ -14,7 +14,7 @@
     if (event.key === 'Escape') setOpen(false);
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      const input = document.querySelector('#search-input');
+      const input = document.querySelector('#search-input, #knowledge-query');
       if (input) input.focus();
       else location.assign(bar.querySelector('a[href$="/search/"]').href);
     }

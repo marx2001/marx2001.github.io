@@ -7,7 +7,7 @@ preview_urls = false
 
 [vars]
 SITE_ORIGIN = "https://marx2001.github.io"
-VISITS_RETENTION_DAYS = "7"
+VISITS_RETENTION_DAYS = "365"
 
 [[d1_databases]]
 binding = "DB"

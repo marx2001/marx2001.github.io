@@ -10,46 +10,42 @@ layout: default
 {% unless site.data.sections[cat_slug] %}{% assign cat_image = "/assets/dispersion.webp" %}{% endunless %}
 {% include listing-cover.html image=cat_image heading=cat_title %}
 
-<main class="container">
-  <div class="row home-layout">
-    <section class="col-lg-8" id="posts-container">
-      {% include post-list.html posts=paginator.posts category=cat_slug %}
-      <div id="pagination">
-        {% if paginator.previous_page %}
-          <a class="btn btn-primary pagination-btn pagination-prev"
-             href="{{ paginator.previous_page_path | relative_url }}">
-            上一页
-          </a>
-        {% else %}
-          <span class="pagination-placeholder"></span>
-        {% endif %}
-
-        {% if paginator.next_page %}
-          <a class="btn btn-primary pagination-btn pagination-next"
-             href="{{ paginator.next_page_path | relative_url }}">
-            下一页
-          </a>
-        {% else %}
-          <span class="pagination-placeholder"></span>
-        {% endif %}
+{% if cat_slug == "learning" %}
+  {% include learning.html %}
+{% else %}
+{% assign links = paginator.posts | sidebar_posts: cat_slug, paginator.page %}
+<main class="wrap section-index{% if links.size == paginator.posts.size %} is-paired{% endif %}{% if links.size == 0 %} is-single{% endif %}" style="--rows:{{ paginator.posts.size | plus: 1 }}">
+  <section id="posts-container" class="section-stream" aria-labelledby="recent-title">
+    <div class="home-section">
+      <h2 id="recent-title">最近更新</h2>
+      <a href="{{ '/archive/' | relative_url }}?year={{ paginator.posts.first.date | date: '%Y' }}&amp;category={{ cat_slug | url_encode }}">本栏归档 →</a>
+    </div>
+    {% for post in paginator.posts %}
+    {% assign stamp = post.last_modified_at | default: post.date %}
+    <a class="stream-post" href="{{ post.url | relative_url }}">
+      <time datetime="{{ stamp | date: '%Y-%m-%d' }}"><strong>{{ stamp | date: '%m.%d' }}</strong>{{ stamp | date: '%Y' }}</time>
+      <div>
+        <h3 class="post-title">{% if post.pinned %}<span class="pinned">置顶</span>{% endif %}{{ post.title | escape }}</h3>
+        {% if post.digest_text and post.digest_text != empty %}<p class="stream-summary">{{ post.digest_text | escape }}</p>{% endif %}
       </div>
-    </section>
-
-    {% assign links = paginator.posts | sidebar_posts: cat_slug, paginator.page %}
-    {% if links.size > 0 %}
-    <aside class="col-lg-3 offset-lg-1 home-sidebar">
-      <nav class="section-recommendations" aria-labelledby="reading-title">
-        <div class="home-section">
-          <h2 id="reading-title">{{ site.data.sidebar[cat_slug].title | default: '延伸阅读' }}</h2>
-        </div>
-        {% for item in links %}
-        <a href="{{ item.url | relative_url }}">
-          <time datetime="{{ item.date }}">{{ item.date | date: '%Y.%m.%d' }}</time>
-          {{ item.title | escape }}
-        </a>
-        {% endfor %}
-      </nav>
-    </aside>
-    {% endif %}
-  </div>
+    </a>
+    {% endfor %}
+  </section>
+  {% if links.size > 0 %}
+  <nav class="section-recommendations" aria-labelledby="reading-title">
+    <div class="home-section">
+      <h2 id="reading-title">{{ site.data.sidebar[cat_slug].title | default: '延伸阅读' }}</h2>
+    </div>
+    {% for item in links %}
+    <a href="{{ item.url | relative_url }}"><strong>{{ item.title | escape }}</strong><time datetime="{{ item.date }}">{{ item.date | date: '%Y.%m.%d' }}</time></a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  {% if paginator.previous_page or paginator.next_page %}
+  <nav class="section-pages" aria-label="{{ cat_title }} 翻页">
+    {% if paginator.previous_page %}<a rel="prev" href="{{ paginator.previous_page_path | relative_url }}#posts-container">← 上一页</a>{% endif %}
+    {% if paginator.next_page %}<a rel="next" href="{{ paginator.next_page_path | relative_url }}#posts-container">下一页 →</a>{% endif %}
+  </nav>
+  {% endif %}
 </main>
+{% endif %}

@@ -81,6 +81,64 @@ function staticFile(path) {
   return null;
 }
 
+// An opt-in directory outside the site and repository contains the local review
+// catalog and its MP4s. Only exact catalog keys can be requested, never paths.
+const catalogFile = resolve(root, '..', 'lesson-media.json');
+const clips = new Map();
+let mediaRoot;
+if (existsSync(catalogFile)) {
+  try {
+    const config = JSON.parse(readFileSync(catalogFile, 'utf8'));
+    mediaRoot = realpathSync(config.directory);
+    checkState(mediaRoot);
+    if (contains(mediaRoot, project) || contains(mediaRoot, state)) throw Error('Use a dedicated video directory');
+    for (const [key, value] of Object.entries(config.clips)) {
+      if (!/^[a-z0-9-]+$/.test(key) || extname(value.file) !== '.mp4') throw Error('Invalid media entry');
+      const file = resolve(mediaRoot, value.file);
+      if (!contains(mediaRoot, file)) throw Error('Invalid media path');
+      clips.set(key, {...value, key, file});
+    }
+  } catch {
+    clips.clear();
+    console.warn('视频目录不可用，继续预览文章。');
+  }
+}
+
+async function lesson(path, req, res, fail) {
+  const match = /^\/api\/lessons\/([a-z0-9-]+)\.(mp4|json)$/.exec(path);
+  const clip = match && clips.get(match[1]);
+  if (!clip || (req.headers['sec-fetch-site'] && !['same-origin', 'none'].includes(req.headers['sec-fetch-site']))) return fail(404);
+  const headers = { ...privateHeaders, 'Cross-Origin-Resource-Policy':'same-origin' };
+  const head = req.method === 'HEAD';
+  if (match[2] === 'json') {
+    const list = [clip.key, ...(clip.more || [])].map(k => clips.get(k)).filter(Boolean)
+      .map(({key, title, cues, special, page, pages}) => ({key, title, cues, special, page, pages}));
+    const body = Buffer.from(JSON.stringify({chapter:clip.chapter, clips:list}));
+    res.writeHead(200, {...headers,'Content-Type':'application/json; charset=utf-8','Content-Length':body.length});
+    return res.end(head ? undefined : body);
+  }
+  if (!existsSync(clip.file)) return fail(404);
+  const file = realpathSync(clip.file);
+  if (!contains(mediaRoot, file) || extname(file) !== '.mp4') return fail(404);
+  const stat = statSync(file);
+  if (!stat.isFile() || stat.size < 1) return fail(404);
+  const size = stat.size;
+  let start = 0, end = size - 1;
+  const range = req.headers.range;
+  if (range) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (m && (m[1] || m[2])) {
+      start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+      if (m[1] && m[2]) end = Math.min(end, Number(m[2]));
+    } else start = size;
+    if (start > end) return res.writeHead(416, {...headers,'Content-Range':'bytes */'+size}).end();
+    headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + size;
+  }
+  res.writeHead(range ? 206 : 200, {...headers,'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':end-start+1});
+  if (head) return res.end();
+  await pipeline(createReadStream(file, {start,end}), res);
+}
+
 const hosts = new Set(['127.0.0.1:' + port, 'localhost:' + port]);
 const server = createServer(async (req, res) => {
   const fail = status => res.writeHead(status, privateHeaders).end();
@@ -106,6 +164,7 @@ const server = createServer(async (req, res) => {
       return res.end(Buffer.from(await response.arrayBuffer()));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405);
+    if (path.startsWith('/api/lessons/')) return await lesson(path, req, res, fail);
     const page = staticFile(path);
     if (!page) return fail(404);
     res.writeHead(200, {

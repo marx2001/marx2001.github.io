@@ -164,8 +164,6 @@ header.home-cover {
   color:#536878; margin:9px 0 12px;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
-.visit-notice {text-align:center; font:13px/1.5 var(--sans); color:#5c6f7b; margin:16px auto;}
-.visit-notice button {border:0; background:none; color:#006f86; cursor:pointer;}
 .home-section {display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; border-bottom:1px solid #dee2e6;}
 .home-section h2 {font-size:23px; margin:0;}
 .home-section a {color:var(--sea);font:15px var(--sans);}
@@ -173,14 +171,57 @@ header.home-cover {
 .home-topic {display:flex; gap:13px; align-items:center; padding:15px 0; border-bottom:1px solid #e9ecef;}
 .home-topic i {display:grid; place-items:center; width:37px; height:37px; background:#eef6f8; border-radius:8px; font:italic 25px "Times New Roman",serif; color:#087890;}
 .home-topic small {margin-left:auto; color:#6c757d; font-size:14px;}
-.section-recommendations a {
-  display:block;
-  padding:16px 0;
-  border-bottom:1px solid #e9ecef;
-  line-height:1.55;
-  overflow-wrap:anywhere;
+/* Align corresponding rows without clipping long note titles. */
+:root {--column-gap:clamp(24px,3vw,44px); --index-columns:minmax(0,1.95fr) minmax(300px,1fr);}
+.section-index {display:grid; grid-template-columns:var(--index-columns); column-gap:var(--column-gap); margin-bottom:56px; font:16px/1.55 var(--sans);}
+.section-index.is-single {display:block; max-width:890px;}
+.section-stream,.section-recommendations {display:flex; flex-direction:column; min-width:0; scroll-margin-top:84px;}
+.section-index .home-section {min-height:51px; padding-bottom:12px; border-color:var(--rule);}
+.stream-post,.section-recommendations>a {display:flex; flex:1 0 auto; min-height:94px; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; padding:15px 0;}
+.stream-post {align-items:center; gap:21px;}
+.stream-post>div {min-width:0;}
+.stream-post time {flex:0 0 82px; text-align:left; border-right:1px solid var(--rule); color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums;}
+.stream-post time strong {display:block; color:#00768a; font-size:19px; line-height:1.3;}
+.stream-post h3.post-title {font-size:clamp(20px,1.6vw,23px); line-height:1.48; margin:0; text-wrap:pretty;}
+.stream-post .stream-summary {font:15px/1.6 var(--sans); color:#506578; margin:5px 0 0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.section-recommendations>a {flex-direction:column; justify-content:center; gap:4px; font-size:17px;}
+.section-recommendations time {font-size:14px; color:var(--muted);}
+.section-pages {grid-column:1; display:flex; gap:14px; font-size:15px; padding-top:14px;}
+.section-pages a {padding-block:8px; color:#007891;}
+.section-pages [rel=next] {margin-left:auto;}
+@supports (grid-template-rows: subgrid) {
+  @media (min-width:992px) {
+    .section-index.is-paired>:is(.section-stream,.section-recommendations) {display:grid; grid-row:span var(--rows); grid-template-rows:subgrid;}
+  }
 }
-.section-recommendations time {display:block; font-size:14px; color:#6c757d; margin-bottom:4px;}
+@media (min-width:992px) {
+  .row.home-layout.home-front {display:grid; grid-template-columns:var(--index-columns); gap:var(--column-gap); margin:0;}
+  .home-layout.home-front>:is(#posts-container,.home-sidebar) {max-width:none; width:auto; padding:0; margin:0; min-width:0;}
+  .home-front .home-section {min-height:51px; padding-bottom:12px;}
+  .home-front #posts-container .post-preview>a .post-title {font-size:clamp(22px,1.75vw,26px); line-height:1.45; margin:18px 0 6px;}
+  .home-front #posts-container .post-preview .post-meta {font-size:16px; margin:0 0 15px;}
+  .home-front #posts-container .post-preview>a .post-digest {margin-block:5px 8px; font-size:16px;}
+  .home-front .home-entry {display:grid; grid-template-columns:1fr 1fr; gap:4px 22px; margin-top:21px;}
+  main.reader.has-outline {grid-template-columns:minmax(0,1fr) minmax(232px,22%); gap:var(--column-gap);}
+  main.reader.has-outline .reader-article {max-width:none;}
+  main.academic :is(.academic-intro,.academic-columns,.academic-research-list section) {column-gap:var(--column-gap);}
+  main.academic .academic-intro {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); padding-bottom:34px;}
+  main.academic .academic-columns {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:991px) {
+  .section-index {grid-template-columns:minmax(0,1fr); max-width:760px;}
+  .section-pages {grid-row:2;}
+  .section-recommendations {margin-top:28px;}
+  .stream-post,.section-recommendations>a {min-height:80px; padding:13px 0;}
+}
+@media (max-width:600px) {
+  .stream-post {gap:13px;}
+  .stream-post time {flex-basis:59px; font-size:13px;}
+  .stream-post time strong {font-size:16px;}
+  .stream-post h3.post-title {font-size:18px;}
+  .stream-post .stream-summary {font-size:14px;}
+  .section-recommendations>a {font-size:16px;}
+}
 .home-entry {margin-top:30px;}
 .home-entry a {display:block; padding:8px 0;}
 .home-entry a::after {content:"↗"; float:right; color:#77919b;}
@@ -318,3 +359,20 @@ footer .extra-links {display:flex; justify-content:center; flex-wrap:wrap; gap:1
 
 footer .list-inline-item a[aria-label]:not(:has(svg))::after {content:attr(aria-label); font:600 16px var(--sans);}
 footer .list-inline-item a[aria-label]:not(:has(svg)) .fa-stack {display:none;}
+
+/* Modest desktop expansion. Bootstrap containers include 15px padding on each side. */
+@media (min-width:992px) {
+  :root {--section-width:min(1200px, 100% - 64px);}
+  main.container, .home-cover .container, header.illustrated-banner .container {
+    max-width:calc(var(--section-width) + 30px);
+  }
+  .wrap, main.academic, main.reader {width:var(--section-width);}
+  main.reader .reader-article, main.wrap.reading-list {max-width:890px;}
+  main.notebook-ask {max-width:890px;}
+  .home-compact img {max-width:616px;}
+}
+@media (min-width:992px) and (max-width:1199px) {
+  main.container, .home-cover .container, header.illustrated-banner .container {
+    max-width:min(1030px, 100% - 34px);
+  }
+}

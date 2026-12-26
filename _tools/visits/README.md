@@ -2,6 +2,8 @@
 
 报表列出总浏览量、不同 IP 数和最近 100 条访问。每次收到有效的浏览请求记一条，重复访问也会计数。多个访客可能共用一个 IP。
 
+浏览器开启 Do Not Track、Global Privacy Control，或曾在旧版页脚关闭统计时，不发送记录。
+
 ## 本地查看
 
 在博客根目录用 Node.js 24 运行，首个参数是已经生成的静态网站目录，第二个参数是仓库和网站目录之外的个人私有目录。示例使用 PowerShell。
@@ -25,4 +27,4 @@ node _tools/visits/local.mjs .\_site "$env:LOCALAPPDATA\MrX-Blog-Visits" 4190
 
 `POST /api/visits` 接收 `application/json`，请求体示例为 `{"type":"view","path":"/graph/"}`。只保存服务端时间、IP 和页面路径，时间按北京时间显示。接口拒绝查询串、片段、额外字段和未配置的来源。IP 取自本机套接字或 Cloudflare 提供的 `CF-Connecting-IP`。来源校验用于限制浏览器跨域调用，访问计数仍可能受到自动请求影响。[Cloudflare 请求头](https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-connecting-ip)
 
-默认统计最近 7 天。通过本地环境变量或 Worker 的 `VISITS_RETENTION_DAYS` 设置 1 至 365 天，并重启本地服务或重新部署 Worker。每小时清理一次过期记录，本地服务停止时暂停清理，下次启动立即清理并重建报表。线上 D1 备份另按平台历史恢复期限保留。[定时任务](https://developers.cloudflare.com/workers/configuration/cron-triggers/) · [D1 历史恢复](https://developers.cloudflare.com/d1/reference/time-travel/)
+访问记录默认保留 365 天，报表汇总该时段的全部记录，明细显示最新 100 条。通过本地环境变量或 Worker 的 `VISITS_RETENTION_DAYS` 设置 1 至 365 天，并重启本地服务或重新部署 Worker。每小时清理一次过期记录，本地服务停止时暂停清理，下次启动立即清理并重建报表。线上 D1 备份另按平台历史恢复期限保留。[定时任务](https://developers.cloudflare.com/workers/configuration/cron-triggers/) · [D1 历史恢复](https://developers.cloudflare.com/d1/reference/time-travel/)

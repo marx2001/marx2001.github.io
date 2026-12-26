@@ -1,0 +1,46 @@
+---
+layout: default
+---
+{% assign subject = site.data.disciplines[page.subject] %}
+{% assign learning = '/learning/' | relative_url %}
+<link rel="stylesheet" href="{{ '/assets/css/knowledge.css' | relative_url }}">
+<header class="lesson-heading">
+  <div class="wrap">
+    <nav aria-label="知识库路径"><a href="{{ learning }}#knowledge">知识库</a> / <a href="{{ learning }}?subject={{ page.subject }}#knowledge">{{ subject }}</a></nav>
+    <h1>{{ page.title | escape }}</h1>
+  </div>
+</header>
+<main class="wrap lesson-layout">
+  <article id="reader" class="lesson-body">
+    <section hidden class="lesson-film" data-lesson-player="{{ page.chapter_key }}" aria-label="视频讲解"></section>
+    {% if page.story %}
+    <section class="lesson-story" id="thread" aria-labelledby="story-title">
+      <div class="lesson-label">概念脉络 <a hidden class="lesson-selected"></a></div>
+      <h2 id="story-title">{{ page.question | escape }}</h2>
+      <ol>
+        {% for step in page.story %}
+        <li><a href="#{{ step.id }}">{{ step.title | escape }}</a><p>{{ step.body | escape }}</p></li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% else %}
+    <p class="lesson-intro">{{ page.description | escape }}</p>
+    {% endif %}
+    <div class="lesson-actions">
+      <a class="lesson-return" href="{{ learning }}?chapter={{ page.chapter_key }}#knowledge">查看本章图谱 →</a>
+      <button class="reader-save" hidden type="button" data-title="{{ page.title | escape }}" data-path="{{ page.url | relative_url }}" data-section="{{ subject }}"></button>
+      <span class="reader-resume" hidden></span><span class="reading-status" role="status"></span>
+    </div>
+    {{ content }}
+    <nav class="lesson-next" aria-label="相邻章节">
+      {% if page.prev_lesson %}<a href="{{ page.prev_lesson.url | relative_url }}">← {{ page.prev_lesson.title | escape }}</a>{% endif %}
+      {% if page.next_lesson %}<a href="{{ page.next_lesson.url | relative_url }}">{{ page.next_lesson.title | escape }} →</a>{% endif %}
+    </nav>
+  </article>
+  <nav class="lesson-toc" aria-label="本章目录"><details open><summary>本章目录</summary>
+    {% if page.story %}<a href="#thread">概念脉络</a>{% endif %}
+    {% for entry in page.entries %}<a href="#{{ entry.id }}">{{ entry.title | escape }}</a>{% endfor %}
+  </details></nav>
+</main>
+<script defer src="{{ '/assets/js/knowledge.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/reading-list.js' | relative_url }}"></script>

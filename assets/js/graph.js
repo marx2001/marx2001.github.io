@@ -2,7 +2,6 @@
   const page = document.querySelector('.knowledge-map');
   const byId = id => document.getElementById(id);
   const canvas = byId('map-canvas');
-  const input = byId('search-input');
   const list = byId('map-list');
   const more = byId('map-more');
   const back = byId('map-back');
@@ -19,7 +18,6 @@
   for (const note of notes) {
     note.kind = 'note';
     note.topics = topics.filter(topic => topic.notes.includes(note));
-    note.searchable = [note.title, note.series, note.date, ...note.tags].join(' ').toLowerCase();
     note.url = page.dataset.base + note.url;
     if (!note.series) continue;
     if (!series.has(note.series)) {
@@ -62,7 +60,6 @@
 
   function show(target) {
     current = target;
-    input.value = target.query || '';
     results = target.kind === 'note' ? connectedNotes(target) : target.notes;
     nodes = neighbors().slice(0, 8);
     const heading = byId('map-title');
@@ -122,7 +119,7 @@
     if (start) list.children[start].querySelector('a').focus();
     if (!results.length) {
       const empty = document.createElement('li');
-      empty.textContent = current.query ? '请尝试更短的关键词。' : '暂无关联笔记';
+      empty.textContent = current.kind === 'search' ? '请尝试更短的关键词。' : '暂无关联笔记';
       list.append(empty);
     }
   }
@@ -233,7 +230,7 @@
     let subtitle = results.length + ' 篇';
     if (current === overview) subtitle = topics.length + ' 个专题';
     if (current.kind === 'note') subtitle = '阅读原文 ↗';
-    if (current.query && !results.length) title = '未找到';
+    if (current.kind === 'search' && !results.length) title = '未找到';
     center.append(svg('title', {}, title));
     caption(center, title, 115, -2);
     center.append(svg('text', { y: 19, class: 'map-detail' }, subtitle));
@@ -246,16 +243,16 @@
     canvas.focus({ preventScroll: true });
   }
 
-  input.addEventListener('input', () => {
-    const query = input.value;
-    if (!query.trim()) {
-      if (current.query) show(trail.pop() || overview);
-      return;
+  let matched = null;
+  page.addEventListener('matches', event => {
+    matched = event.detail;
+    trail.length = 0;
+    if (matched === null) {
+      show(overview);
+    } else {
+      const subset = matched.map(url => byUrl.get(url)).filter(Boolean);
+      show({kind:'search', title:'搜索结果', notes:subset});
     }
-    if (!current.query) trail.push(current);
-    const terms = query.trim().toLowerCase().split(/\s+/);
-    const matches = notes.filter(note => terms.every(term => note.searchable.includes(term)));
-    show({ kind: 'search', title: '搜索结果', query, notes: matches });
   });
   page.addEventListener('keydown', event => {
     if (event.key === 'Escape' && trail.length) {
@@ -264,6 +261,13 @@
     }
   });
   reset.addEventListener('click', () => {
+    if (matched !== null) {
+      const field = byId('search-input');
+      field.value = '';
+      field.form.reset();
+      canvas.focus({preventScroll:true});
+      return;
+    }
     trail.length = 0;
     goBack();
   });

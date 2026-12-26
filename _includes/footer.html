@@ -8,7 +8,7 @@
       <div class="col-lg-8 col-md-10 mx-auto">
         <nav class="extra-links" aria-label="更多入口">
           <a href="{{ '/topics/' | relative_url }}">专题</a>
-          <a href="{{ '/graph/' | relative_url }}">知识图谱</a>
+          <a href="{{ '/learning/' | relative_url }}#knowledge">知识库</a>
           <a href="{{ '/ask/' | relative_url }}">笔记问答</a>
           <a href="{{ '/saved/' | relative_url }}">我的阅读</a>
           <a href="{{ '/code/' | relative_url }}">代码库</a>
@@ -77,9 +77,6 @@
           </li>
           {% endif %}
         </ul>
-        <div class="visit-notice" hidden>
-          访问统计仅记录 IP、页面和时间，保留 7 天。<button type="button"></button>
-        </div>
         <p class="copyright text-muted">Copyright &copy; {{ site.author }} {{ 'now' | date: "%Y" }}</p>
       </div>
     </div>

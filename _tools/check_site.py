@@ -6,6 +6,7 @@ import json
 import posixpath
 import re
 import sys
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
@@ -193,6 +194,63 @@ class Site:
                 self.errors.append("Lightweight search catalog differs from full index")
         print(f"{len(indexed)} articles, {sum(len(e['sections']) for e in entries)} indexed sections")
 
+    def check_knowledge(self):
+        name = "learning/concepts.json"
+        if name not in self.files:
+            self.errors.append("Missing knowledge index")
+            return
+        raw = self.files[name].read_text("utf-8-sig")
+        data = json.loads(raw)
+        terms, chapters = data["terms"], data["chapters"]
+        if "search/index.html" not in self.files:
+            self.errors.append("Missing Search page")
+            return
+        search = self.files["search/index.html"].read_text("utf-8-sig")
+        if not re.search(r'<section id="graph"[^>]*aria-label="站内文章图谱"[^>]*>', search) or re.search(r'<section id="graph"[^>]+hidden', search):
+            self.errors.append("The article graph must appear on the Search landing page")
+        visible = set()
+        for key, subject in data["subjects"].items():
+            ids = subject["chapters"]
+            if not ids or any(chapters.get(i, {}).get("subject") != key for i in ids):
+                self.errors.append(f"Empty or broken subject: {key}")
+            visible.update(ids)
+        if not terms or not chapters or chapters.keys() != visible:
+            self.errors.append("Missing or unreachable knowledge entries")
+        found = set()
+        for key, chapter in chapters.items():
+            path = self.resolve(chapter["url"])
+            if path not in self.pages or not chapter["terms"]:
+                self.errors.append(f"Invalid chapter {key}")
+                continue
+            # A stray pipe in inline mathematics can turn a definition into a table.
+            content = self.files[path].read_text("utf-8-sig")
+            rendered = dict(re.findall(r'<h2 id="([a-z]+\d+)">[^<]*</h2>\s*<p>([^<]*)</p>', content))
+            if chapter.get("question"):
+                order = chapter.get("path", [])
+                if not order or not set(order).issubset(chapter["terms"]) or "thread" not in self.pages[path].ids:
+                    self.errors.append(f"Missing or broken concept path: {key}")
+            for term in chapter["terms"]:
+                entry = terms[term]
+                if term in found or term not in self.pages[path].ids or entry["chapter"] != key or not entry["definition"].strip():
+                    self.errors.append(f"Broken term or definition: {key}/{term}")
+                if unescape(rendered.get(term, "")).strip() != entry["definition"]:
+                    self.errors.append(f"Graph definition differs from the note: {key}/{term}")
+                found.add(term)
+                for target in entry["related"]:
+                    if target not in terms or term not in terms[target]["related"]:
+                        self.errors.append(f"Broken relation: {term} -> {target}")
+        if found != terms.keys():
+            self.errors.append("Unlisted knowledge entries")
+        for path, file in self.files.items():
+            if not path.startswith("learning/notes/") and path not in (name, "learning/index.html"):
+                continue
+            if file.suffix.lower() in (".pdf", ".djvu", ".epub", ".zip") or (
+                file.suffix in (".html", ".json") and
+                re.search(r"file:///|\b[a-z]:[\\/]|原文索引|申博", file.read_text("utf-8-sig"), re.I)
+            ):
+                self.errors.append(f"Check private study material: {path}")
+        print(f"{len(data['subjects'])} subjects, {len(chapters)} chapters, {len(found)} terms")
+
     def check_scripts(self):
         if "code/index.html" not in self.pages:
             return
@@ -212,6 +270,7 @@ class Site:
         archive = self.check_links()
         self.check_search(archive)
         self.check_scripts()
+        self.check_knowledge()
         print(f"{len(self.pages)} HTML pages, {self.links} internal references, {len(self.errors)} errors")
         for error in sorted(self.errors):
             print(error, file=sys.stderr)

@@ -1,4 +1,4 @@
-export function retentionDays(value = '7') {
+export function retentionDays(value = '365') {
   if (!/^[1-9]\d{0,2}$/.test(value) || Number(value) > 365) {
     throw new Error('VISITS_RETENTION_DAYS 应为 1 到 365 之间的整数');
   }

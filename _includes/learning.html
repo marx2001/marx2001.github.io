@@ -1,0 +1,56 @@
+<link rel="stylesheet" href="{{ '/assets/css/knowledge.css' | relative_url }}">
+<main class="wrap learning-layout">
+  <section id="knowledge" class="atlas" aria-label="知识库" data-index="{{ '/learning/concepts.json' | relative_url }}">
+    <div class="atlas-top">
+      <h2>知识库</h2>
+      <input id="knowledge-query" type="search" placeholder="搜索学科、章节、概念或缩写" aria-label="搜索知识库" autocomplete="off" maxlength="120">
+    </div>
+    <div class="atlas-runtime" hidden>
+      <div class="atlas-bar">
+        <nav class="atlas-path" aria-label="知识库路径"></nav>
+        <button type="button" class="atlas-mode" aria-pressed="false">目录</button>
+      </div>
+      <div class="atlas-meaning" aria-live="polite" hidden></div>
+      <div class="atlas-stage">
+        <div class="atlas-guide"><button type="button" class="atlas-back">← 返回</button><span></span></div>
+        <div class="atlas-field" tabindex="-1" role="group" aria-label="学科知识图谱"></div>
+        <div class="atlas-foot"><div class="atlas-key"><span>学科</span><span>章节</span><span>概念</span></div><div class="atlas-pager" hidden>
+          <button type="button" data-page="-1" aria-label="上一组">←</button>
+          <span></span>
+          <button type="button" data-page="1" aria-label="下一组">→</button>
+        </div></div>
+      </div>
+      <div class="atlas-list" hidden></div>
+    </div>
+    <p class="atlas-status" role="status"></p>
+    <nav class="atlas-fallback" aria-label="章节笔记目录">
+      {% for subject in site.data.disciplines %}
+        <details>
+          <summary>{{ subject[1] }}</summary>
+          {% assign chapters = site.knowledge | where: "subject", subject[0] | sort: 'number' %}
+          {% for chapter in chapters %}<a href="{{ chapter.url | relative_url }}">{{ chapter.title | escape }}</a>{% endfor %}
+        </details>
+      {% endfor %}
+    </nav>
+  </section>
+  <aside id="learning-news" class="learning-news" aria-label="最近更新的学习文章">
+    <section hidden class="lesson-film" data-lesson-player aria-label="视频讲解"></section>
+    <div class="home-section">
+      <h2>最近更新</h2>
+      <a href="{{ '/archive/' | relative_url }}?category=learning">全部文章 →</a>
+    </div>
+    <div class="learning-stories">
+      {% for post in page.learning_posts %}
+        <a class="learning-post" href="{{ post.url | relative_url }}">
+          <strong>{{ post.title | escape }}</strong>
+          <time>{{ post.last_modified_at | default: post.date | date: "%Y.%m.%d" }}</time>
+        </a>
+      {% endfor %}
+    </div>
+    <nav class="learning-pages" aria-label="学习文章翻页">
+      {% if page.news_previous %}<a rel="prev" href="{{ page.news_previous | relative_url }}#learning-news">← 上一页</a>{% endif %}
+      {% if page.news_next %}<a rel="next" href="{{ page.news_next | relative_url }}#learning-news">下一页 →</a>{% endif %}
+    </nav>
+  </aside>
+</main>
+<script defer src="{{ '/assets/js/knowledge.js' | relative_url }}"></script>

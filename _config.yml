@@ -45,6 +45,9 @@ exclude:
   - README.md
   - LICENSE
 
+# Learning has more room for headlines beside the subject graph.
+learning_per_page: 7
+
 pagination:
   enabled: true
   per_page: 5
@@ -67,3 +70,16 @@ autopages:
     enabled: false
   collections:
     enabled: false
+
+# Chapter notes have their own URLs and do not displace dated blog posts.
+collections:
+  knowledge:
+    output: true
+    permalink: /learning/notes/:name/
+defaults:
+  - scope:
+      path: ""
+      type: knowledge
+    values:
+      layout: knowledge-note
+      render_with_liquid: false

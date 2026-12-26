@@ -172,3 +172,22 @@
   .site-search .result-count { margin-top: 24px; }
   .site-search article { padding: 18px 0; }
 }
+
+/* A single search bar drives the article list and its graph. */
+.search-hub .site-search {max-width:none; padding-bottom:0; margin-bottom:28px; scroll-margin-top:85px;}
+.search-hub #graph {scroll-margin-top:85px;}
+.search-hub .query-bar {border-radius:10px; padding:5px;}
+.search-hub .query-bar button {border-radius:6px;}
+.search-hub .search-filters {margin-top:12px;}
+.search-hub .search-summary {display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px;}
+.search-hub .result-count {margin:0;}
+.search-hub .search-toggle {flex:none; font-weight:600; padding-right:0;}
+.search-hub .search-toggle:hover {text-decoration:underline; text-underline-offset:4px;}
+.search-hub #search-results:not(:empty) {margin-top:10px;}
+.search-hub .site-search article p {max-width:60em;}
+@media(max-width:991px) {
+  .search-hub .site-search {width:calc(100% - 40px);}
+}
+@media (min-width:992px) {
+  .search-hub .site-search {width:var(--section-width);}
+}

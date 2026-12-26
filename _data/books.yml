@@ -1,0 +1,13 @@
+# Keep previously shared book links pointing to their merged subject.
+kittel: s
+huang: s
+wang: s
+tong: s
+modern: h
+theory: h
+groups: h
+quantum: c
+landau: c
+zou: q
+mml: l
+d2l: l

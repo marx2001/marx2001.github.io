@@ -24,7 +24,11 @@ module BlogText
       first = other.index { |item| visible.include?(item["url"]) } || 0
       picks += other.rotate(first)
     end
-    picks.reject { |item| visible.include?(item["url"]) }.uniq { |item| item["url"] }.first(4)
+    # Curated links may be fewer than the page size. Fill with other
+    # articles and prefer distinct titles before recurring diary entries.
+    pool = (picks + data["section_posts"].fetch(section, []))
+           .reject { |item| visible.include?(item["url"]) }.uniq { |item| item["url"] }
+    (pool.uniq { |item| item["title"] } | pool).first(posts.size)
   end
 
   def reading_minutes(html)

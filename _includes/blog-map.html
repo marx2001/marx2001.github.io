@@ -1,0 +1,59 @@
+<link rel="stylesheet" href="{{ '/assets/css/graph.css' | relative_url }}">
+<section id="graph" class="wrap knowledge-map" aria-label="站内文章图谱" data-base="{{ site.baseurl | escape }}">
+  <header class="map-heading">
+    <h2>站内文章图谱</h2>
+    <a href="{{ '/topics/' | relative_url }}">全部专题 →</a>
+  </header>
+  <div class="map-workspace" hidden>
+    <section class="map-stage" aria-label="笔记关系图">
+      <div class="map-tools">
+        <button type="button" id="map-back" hidden>← 返回</button>
+        <button type="button" id="map-reset" hidden>全部专题</button>
+        <span id="map-status" role="status"></span>
+      </div>
+      <svg id="map-canvas" role="group" aria-label="选择节点查看关联" aria-describedby="map-key"></svg>
+      <div id="map-key">
+        <span class="map-topic">专题</span>
+        <span class="map-series">系列</span>
+        <span class="map-note">笔记</span>
+        <span id="map-hint"></span>
+      </div>
+    </section>
+    <section class="map-reading" aria-labelledby="map-title">
+      <h3 id="map-title" tabindex="-1"></h3>
+      <a id="map-open" hidden></a>
+      <ol id="map-list"></ol>
+      <button type="button" id="map-more" hidden>显示更多</button>
+    </section>
+  </div>
+  <p id="map-fallback"><a href="{{ '/topics/' | relative_url }}">浏览专题</a> · <a href="{{ '/archive/' | relative_url }}">查看全部笔记</a></p>
+</section>
+
+{% capture map_data %}
+{
+  "topics": [
+    {% for pair in site.data.topics %}
+      {
+        "title": {{ pair[1].name | jsonify }},
+        "url": {{ '/topics/' | append: pair[0] | append: '/' | relative_url | jsonify }},
+        "members": {{ pair[1].articles | map: 'url' | jsonify }}
+      }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ],
+  "notes": [
+    {% for post in site.posts %}
+      {
+        "title": {{ post.title | jsonify }},
+        "url": {{ post.url | jsonify }},
+        "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
+        "tags": {{ post.tags | jsonify }},
+        "related": {{ post.related | map: 'url' | jsonify }},
+        "series": {{ post.series_nav.name | jsonify }},
+        "order": {{ post.series_nav.index | jsonify }}
+      }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+{% endcapture %}
+<script type="application/json" id="map-data">{{ map_data | replace: '<', '\u003c' }}</script>
+<script defer src="{{ '/assets/js/graph.js' | relative_url }}"></script>
