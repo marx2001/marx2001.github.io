@@ -42,5 +42,6 @@ layout: default
     {% for entry in page.entries %}<a href="#{{ entry.id }}">{{ entry.title | escape }}</a>{% endfor %}
   </details></nav>
 </main>
+<script defer src="{{ '/assets/js/lesson-motion.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/knowledge.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/reading-list.js' | relative_url }}"></script>

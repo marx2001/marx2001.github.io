@@ -30,6 +30,7 @@ class Page(HTMLParser):
         self.links = []
         self.ids = set()
         self.noindex = False
+        self.no_search = False
         self.redirect = None
         self.downloads = []
         self.script = None
@@ -38,6 +39,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
+        if tag == "article" and "data-no-search" in attr:
+            self.no_search = True
         if attr.get("id"):
             self.ids.add(attr["id"])
         if tag == "a" and attr.get("name"):
@@ -100,7 +103,13 @@ class Site:
         return None
 
     def check_files(self):
-        required = ["index.html", "feed.xml", "robots.txt", "search.json", "search-catalog.json",
+        total = sum(path.stat().st_size for path in self.files.values())
+        print(f"Published site: {total / 1e6:.2f} MB of 1000 MB budget ({total / 1e7:.1f}%)")
+        if total >= 1_000_000_000:
+            self.errors.append("Site exceeds the Pages size budget")
+        elif total >= 800_000_000:
+            print("Warning: over 80% of the Pages size budget", file=sys.stderr)
+        required = ["learning/lesson-search.json", "assets/js/lesson-motion.js", "index.html", "robots.txt", "search.json", "search-catalog.json",
                     *REDIRECTS, *(f"{name}/index.html" for name in PAGES)]
         for name in required:
             if name not in self.files or not self.files[name].stat().st_size:
@@ -114,10 +123,12 @@ class Site:
 
         for name, path in self.files.items():
             lower = name.casefold()
-            if lower in {"sitemap.xml", "report.html"} or lower.startswith("_tools/") or lower.endswith((".sqlite", ".sqlite-shm", ".sqlite-wal")):
+            if lower in {"sitemap.xml", "report.html", "feed.xml", "rss.xml", "atom.xml"} or lower.startswith("_tools/") or lower.endswith((".sqlite", ".sqlite-shm", ".sqlite-wal")):
                 self.errors.append(f"Unintended public file: {name}")
-            if lower.endswith((".html", ".xml", ".json")) and "系统密码".encode("utf8") in path.read_bytes():
-                self.errors.append(f"Review possible private installation note: {name}")
+            if lower.endswith((".html", ".xml", ".json", ".txt")):
+                text = path.read_text("utf-8-sig")
+                if "系统密码" in text or re.search(r"\b[A-Za-z]:[\\/]+(?:Users|1_ML|论文)[\\/]+", text, re.I):
+                    self.errors.append(f"Review private installation note or local path: {name}")
             if lower.startswith("img/") and path.suffix.lower() not in IMAGES:
                 self.errors.append(f"Non-image file under img/: {name}")
             if lower.startswith(("academic-cv-", "phd-application-", "博士申请", "tmp/", "output/")) \
@@ -125,7 +136,13 @@ class Site:
                 self.errors.append(f"Private document or build output: {name}")
             if not lower.endswith(".html"):
                 continue
-            page = self.pages[name] = Page(path.read_text("utf-8-sig"))
+            if "application/atom+xml" in text or "application/rss+xml" in text:
+                self.errors.append(f"Unexpected subscription link: {name}")
+            page = self.pages[name] = Page(text)
+            if "post-body" in page.ids:
+                prose = re.sub(r"<(pre|code|style|script)\b.*?</\1>", "", text, flags=re.S)
+                if re.search(r"\$[^$\n<>]{1,150}\$", prose):
+                    print(f"Review possible unrendered dollar math: {name}", file=sys.stderr)
             if name in REDIRECTS:
                 if page.redirect != REDIRECTS[name] or not self.resolve(page.redirect):
                     self.errors.append(f"Invalid legacy redirect: {name}")
@@ -184,8 +201,9 @@ class Site:
                 if offset < previous or not content.startswith(section["title"].encode("utf-16-le"), offset):
                     self.errors.append(f"Invalid section offset: {route}#{section['id']}")
                 previous = offset
-        for name in articles - indexed:
-            self.errors.append(f"Missing from search: {name}")
+        for name in articles:
+            if self.pages[name].no_search == (name in indexed):
+                self.errors.append(f"Unexpected search visibility: {name}")
 
         if "search-catalog.json" in self.files:
             catalog = json.loads(self.files["search-catalog.json"].read_text("utf-8-sig"))
@@ -252,28 +270,8 @@ class Site:
         print(f"{len(data['subjects'])} subjects, {len(chapters)} chapters, {len(found)} terms")
 
     def check_lessons(self):
-        # A partial commit can leave the player without its video or subtitles.
-        base = "assets/lessons/"
-        videos = {p for p in self.files if p.startswith(base) and p.endswith(".mp4")}
-        expected = set()
-        for path, file in self.files.items():
-            if not path.startswith(base) or file.suffix != ".json":
-                continue
-            clips = json.loads(file.read_text("utf-8"))
-            for key, clip in clips.items():
-                name = f"{base}{file.stem}/{key}.mp4"
-                expected.add(name)
-                if name not in videos or self.files[name].stat().st_size != clip["bytes"]:
-                    self.errors.append(f"Missing or incomplete lesson: {name}")
-                if not set(clip["more"]) <= clips.keys():
-                    self.errors.append(f"Missing companion lesson for {key}")
-                cues = clip["cues"]
-                times = [cue[0] for cue in cues]
-                if not times or times[0] != 0 or times != sorted(set(times)):
-                    self.errors.append(f"Invalid lesson timeline: {key}")
-        if videos != expected or not videos:
-            self.errors.append("Check video files and chapter manifests in assets/lessons")
-        print(f"{len(videos)} lesson videos")
+        from check_lessons import check_lessons
+        check_lessons(self)
 
     def check_scripts(self):
         if "code/index.html" not in self.pages:

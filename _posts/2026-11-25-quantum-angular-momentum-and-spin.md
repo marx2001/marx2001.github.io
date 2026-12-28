@@ -2,7 +2,7 @@
 layout: post
 title: "20261125+量子力学4.3–4.4：角动量与自旋"
 subtitle: "Plan and Realization"
-background: '/img/bg-sci-log.jpg'
+background: auto
 categories: Learning
 permalink: /Learning/20261125quantum-angular-momentum
 ---

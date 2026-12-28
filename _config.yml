@@ -10,7 +10,6 @@ markdown: kramdown
 kramdown:
   input: MathGFM
 plugins:
-  - jekyll-feed
   - jekyll-paginate-v2
 
 # 仅在部署私有统计服务后填写，不能在这里存放管理密码。
@@ -34,6 +33,48 @@ exclude:
   - "img/**/*.db"
   - "img/**/*.ipynb"
   - "img/**/*.nb"
+  # 已转为 Markdown 的旧截图只留在源文件目录。新插图可用描述性文件名。
+  - "img/pwy90测试/bg-c[1-9].png"
+  - "img/pwy90测试/bg-c1[01].png"
+  - "img/pyw90的简介/bg-c[1-6].png"
+  - "img/pyw90的auto功能介绍/bg-c[1-9].png"
+  - "img/pyw90的auto功能介绍/bg-c1[0-9].png"
+  - "img/pyw90的auto功能介绍/bg-c20.png"
+  - "img/pyw90的cmp功能介绍/bg-c[1-9].png"
+  - "img/pyw90的cmp功能介绍/bg-c1[0-2].png"
+  - "img/pyw90的eig功能介绍/bg-c[1-9].png"
+  - "img/pyw90的pre功能介绍/bg-c[1-9].png"
+  - "img/pyw90的pre功能介绍/bg-c10.png"
+  - "img/wannier90的逻辑/bg-w[1-9].png"
+  - "img/wannier90的逻辑/bg-w1[0-3].png"
+  - "img/EuIn2As2高阶拓扑绝缘体笔记/bg-m1[679].png"
+  - "img/EuIn2As2高阶拓扑绝缘体笔记/bg-m2[0-8].png"
+  - "img/2D Ferroic Materials for Nonvolatile Memory Applications/bg-fig1.png"
+  - "img/Electrically switchable ferrovalleytricity in multiferroic heterobilayers/bg-fig1.png"
+  - "img/EuIn2As2高阶拓扑绝缘体笔记/bg-m1[0-3].png"
+  - "img/EuIn2As2高阶拓扑绝缘体笔记/bg-m[3-9].png"
+  - "img/IRVSP与IR2TB的学习/bg-m[1-3].png"
+  - "img/Mechanical, electronic, optical, piezoelectric andferroic properties of strained graphene and otherstrained monolayers and multilayers an update/bg-fig1.png"
+  - "img/Recent progress in the theoretical design of two-dimensional ferroelectric materials/bg-fig8.png"
+  - "img/VASP计算出的磁参数的归一化问题/bg-s[12].png"
+  - "img/Wannier90的表面态的参数选择标准/bg-w[1-9].png"
+  - "img/Wannier90的表面态的参数选择标准/bg-w1[01].png"
+  - "img/mathematica代码图片20260119/bg-m[1-9].png"
+  - "img/pythTB的学习_1/bg-c[1-3].png"
+  - "img/tb2j新版测试/bg-t1.png"
+  - "img/vasp2kp的学习/bg-m[1-4].png"
+  - "img/vasp计算3DMAE/bg-m1.png"
+  - "img/vasp计算投影能带/bg-b[1-6].png"
+  - "img/vasp计算磁耦合参数/bg-c1.png"
+  - "img/wannier90/bg-w[1-9].png"
+  - "img/wannier90/bg-w1[0-3].png"
+  - "img/\u200BIntrinsically scale-free ferroelectricity in two-dimensional M₂X₂Y₆/bg-fig1.png"
+  - "img/以Bi烯为例的wannier90表面态计算/bg-b[14].png"
+  - "img/利用代码构造紧束缚模型的前置知识/bg-m[12].png"
+  - "img/堆叠诱导的II型量子自旋霍尔绝缘体在非传统磁性中的高自旋陈数/bg-n1[0-3].png"
+  - "img/堆叠诱导的II型量子自旋霍尔绝缘体在非传统磁性中的高自旋陈数/bg-n[4-9].png"
+  - "img/经验/bg-j[1-4].png"
+  - "img/超超交换路径/bg-t[1-3].png"
   - Gemfile
   - Gemfile.lock
   - package.json

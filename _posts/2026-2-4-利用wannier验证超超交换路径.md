@@ -10,46 +10,25 @@ featured: true
 
 ## <center>说明</center>
 
-为验证MNX2Y6体系铁磁基态的产生机制，用wannier提取跃迁矩阵元，判断哪个元素主导超超交换路径。
+两个 Tc 离子之间可以通过 Se–Ir–Se 或 Se–Ge–Se 桥发生间接交换。这里从 Wannier 哈密顿量提取跃迁矩阵元，比较两类桥接路径的权重，再考察最近邻 Tc 对的交换耦合 \(J_1\)。
 
-1step.py 是提取在位能，2step.py是对各个原子进行超超交换路径组合，然后除以对应的在位能，形成一个值，根据这个值的大小判断超超交换路径贡献，找到路径最大的那个。
+配体轨道在磁交换中的作用见 [Whangbo 等的综述](https://www.mdpi.com/1420-3049/26/3/531)。
 
 ## <center>代码的基本用法</center>
 
-(1)第一步，将 Wannier 轨道“编号”与“物理含义”一一对应，也就是建立一张 WF index →（原子、轨道类型、位置） 的映射表。缺少这张表时，从 wannier90_hr.dat 抽出来的矩阵元只是数字，无法明确其对应 Tc–Se、Se–Ir 还是 Tc–Tc 的哪条路径。
+**（1）核对 Wannier 基组**
 
-准备文件
+先比较目标能窗内的 Wannier 插值能带和第一性原理能带。根据初始投影和 Wannier 中心核对轨道编号。本例在 `wf_group` 中将 1–10、11–20、21–56、57–68 依次归为 Tc d、Ir d、Se p 和 Ge p 轨道。更换基组后须更新编号范围。
 
-```python
-wannier90_centres.xyz
-wannier90_hr.dat
-wannier90.wout
-```
+**（2）提取实空间跃迁矩阵元**
 
-即，第一步要确认wannier90拟合的正确性，并输出上述文件。
+`1step.py` 读取晶格、原子位置和 Wannier 中心，将实空间哈密顿量 \(H_{mn}(\mathbf R)\) 中的轨道编号映射到原子，按原子对和 Wannier 中心间距分组。输入文件的格式见 [Wannier90 手册](https://wannier90.readthedocs.io/en/latest/user_guide/wannier90/files/)。
 
-(2) Step 2 的核心是：将 wannier90_hr.dat 里的 Hmn(R)变成“带几何距离的 hopping 列表”，再按目标子空间对（Tc–Tc、Tc–Se、Se–Ir…）和壳层做统计。
-
-workflow:
-
-**准备：**
-
-```python
-wannier90_hr.dat
-wannier90_centres.xyz
-wannier90.win
-```
-
-**输出：**
-
-```python
-1step.csv
-2step.csv
-```
-
-名字随意，可以通过代码修改
-
-**代码：**
+| 输入文件 | 读取内容 |
+| --- | --- |
+| `wannier90.win` | 晶格矢量与原子笛卡尔坐标（长度均用 Å，`atoms_cart`） |
+| `wannier90_centres.xyz` | Wannier 中心坐标 |
+| `wannier90_hr.dat` | 实空间哈密顿量矩阵元 |
 
 ```python
 
@@ -422,11 +401,21 @@ python 1step.py --win wannier90.win --centres wannier90_centres.xyz --hr wannier
 
 ```
 
-可以调整命令来规定输出文件名
+上面的命令将按原子对和距离分组的统计量写入 `1step.csv`，将逐项跃迁写入 `2step.csv`。
 
-(3) 读取已经生成的 2step.csv（跨原子 edges），自动筛选 Tc–Se 与 Se–Ir 的近邻 hopping，构造 Tc → Se → Ir → Se → Tc 的候选“超超交换路径”，并按路径权重排序输出一个csv文件。
+**（3）构造四步跃迁路径**
 
-**对于三跳跃体系，类似超交换，可用下方脚本：**
+按原子编号和晶胞平移连接 Tc–Se、Se–X、X–Se 和 Se–Tc 四段跃迁。将四个矩阵元的模相乘，得到排序权重
+
+\[
+W_{\mathrm{path}}=|t_1t_2t_3t_4|.
+\]
+
+矩阵元以 eV 表示时，\(W_{\mathrm{path}}\) 的单位是 \(\mathrm{eV}^4\)。脚本按原子连接，允许同一原子上前后两步涉及不同轨道。取模会丢失跃迁相位，因此该权重只用于筛选路径。交换常数还需单独计算。
+
+**路径计数。** 实空间哈密顿量满足 \(H_{mn}(\mathbf R)=H_{nm}^{*}(-\mathbf R)\)。若输入已含一对厄米共轭项，再逐项补反向跃迁，每一步就会重复两次。下面三个版本均按起始轨道、终止轨道和晶胞平移去重，保留两个方向各一次。
+
+先以 Ir 为桥接原子，脚本保存为 `step4_build_paths.py`。
 
 ```python
 
@@ -456,7 +445,7 @@ class DirEdge:
 
 def parse_edges_csv(path: str) -> List[DirEdge]:
     """
-    Read out_edges csv produced by step2_interatomic.py (your 2step.csv).
+    Read out_edges csv produced by 1step.py (2step.csv).
     Expected columns include:
       pair,shell_A,dist_A,absH_eV,re,im,Rx,Ry,Rz,m,n,atom_m,atom_n,elem_m,elem_n
     atom_* are 1-based in the file.
@@ -485,7 +474,14 @@ def parse_edges_csv(path: str) -> List[DirEdge]:
             edges.append(DirEdge(atom_m, atom_n, elem_m, elem_n, m, n, Rx, Ry, Rz, absH, dist))
             # n(home) -> m(shift -R)
             edges.append(DirEdge(atom_n, atom_m, elem_n, elem_m, n, m, -Rx, -Ry, -Rz, absH, dist))
-    return edges
+    # An HR file can list both H_mn(R) and its Hermitian conjugate.
+    unique = {}
+    for e in edges:
+        key = (e.u_wf, e.v_wf, e.Rx, e.Ry, e.Rz)
+        previous = unique.setdefault(key, e)
+        if abs(previous.absH - e.absH) > 1e-7 + 1e-6 * e.absH:
+            raise ValueError(f"Inconsistent hopping magnitudes for {key}")
+    return list(unique.values())
 
 
 def is_pair(e: DirEdge, a: str, b: str) -> bool:
@@ -705,7 +701,7 @@ if __name__ == "__main__":
 
 ```
 
-**运行方法（针对当前文件名：2step.csv）：**
+**运行示例（Windows 命令提示符）**
 
 ```shell
 python step4_build_paths.py --edges 2step.csv --out top_paths.csv ^
@@ -717,7 +713,7 @@ python step4_build_paths.py --edges 2step.csv --out top_paths.csv ^
   --max_netR_L1 6
 ```
 
-**如果尽可能不漏(慢)：**
+**扩大搜索范围**
 
 ```shell
 
@@ -732,9 +728,7 @@ python step4_build_paths.py --edges 2step.csv --out top_paths.csv ^
 
 ```
 
-上面这个脚本没有测试过，使用需谨慎。
-
-四跃迁桥连结构
+**通用脚本。** 用 `--mediators` 指定桥接元素，`--d_sex` 设置 Se–X 距离上限，单位为 Å。
 
 ```python
 
@@ -763,7 +757,7 @@ class DirEdge:
 
 def parse_edges_csv(path: str) -> List[DirEdge]:
     """
-    Read out_edges csv produced by your step2 script (2step.csv).
+    Read out_edges csv produced by 1step.py (2step.csv).
     Columns expected:
       dist_A, absH_eV, Rx,Ry,Rz, m,n, atom_m,atom_n, elem_m,elem_n
     """
@@ -790,7 +784,14 @@ def parse_edges_csv(path: str) -> List[DirEdge]:
             # add BOTH directions (m@0->n@R) and (n@0->m@-R)
             edges.append(DirEdge(atom_m, atom_n, elem_m, elem_n, m, n, Rx, Ry, Rz, absH, dist))
             edges.append(DirEdge(atom_n, atom_m, elem_n, elem_m, n, m, -Rx, -Ry, -Rz, absH, dist))
-    return edges
+    # An HR file can list both H_mn(R) and its Hermitian conjugate.
+    unique = {}
+    for e in edges:
+        key = (e.u_wf, e.v_wf, e.Rx, e.Ry, e.Rz)
+        previous = unique.setdefault(key, e)
+        if abs(previous.absH - e.absH) > 1e-7 + 1e-6 * e.absH:
+            raise ValueError(f"Inconsistent hopping magnitudes for {key}")
+    return list(unique.values())
 
 
 def add_shift(s: Tuple[int, int, int], R: Tuple[int, int, int]) -> Tuple[int, int, int]:
@@ -1007,23 +1008,16 @@ if __name__ == "__main__":
 
 ```
 
-**使用方法：**
+**（4）分别计算 Ir 和 Ge 路径**
+
+将上面的通用脚本保存为 `2step.py`。分别指定桥接元素，使两组路径独立排序。`--require_same_tc_atom` 要求两个端点对应原胞内同一 Tc 编号，所在晶胞由净平移矢量区分。
 
 ```shell
-python 2step.py --edges 2step.csv --out Ir.csv --mediators Ir --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-4 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6 --exclude_netR0 --delta_mode sequential --delta_floor 1e-3 --hr wannier90_hr.dat
+python 2step.py --edges 2step.csv --out Ir.csv --mediators Ir --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-4 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6
+python 2step.py --edges 2step.csv --out Ge.csv --mediators Ge --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-4 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6
 ```
 
-```shell
-python 2step.py --edges 2step.csv --out Ir_0.1_delta_floor.csv --mediators Ir --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-4 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6 --exclude_netR0 --delta_mode sequential --delta_floor 1e-1 --hr wannier90_hr.dat
-```
-
-分别输出Ge和Ir
-
-源文件目录：/public/home/cssong/song/1mrx/9_single_layer/19_ReIrGe2S6/TcIrGeSe/ 3_static_band/4_wannier/ncl
-
-(4) 根据研究目标，需要判断超超交换路径主要由提供铁电性的迁移原子 Ge 还是非磁性原子 Ir 主导，我们可以修改脚本，让它在输出路径时能够分别计算 Ge 和 Ir 路径的贡献，并将这些路径的 权重贡献  和参与原子频率明确标识出来。
-
-这一步与(3)不矛盾，但代码有所不同，选择(4)也许更准一些。
+下方是另一种实现，可分别设置每个 Se 和桥接原子保留的跃迁数。两种实现均按 `W_path` 排序。
 
 ```python
 
@@ -1073,7 +1067,14 @@ def parse_edges_csv(path: str) -> List[DirEdge]:
             # Add both directions of the edge
             edges.append(DirEdge(atom_m, atom_n, elem_m, elem_n, m, n, Rx, Ry, Rz, absH, dist))
             edges.append(DirEdge(atom_n, atom_m, elem_n, elem_m, n, m, -Rx, -Ry, -Rz, absH, dist))
-    return edges
+    # An HR file can list both H_mn(R) and its Hermitian conjugate.
+    unique = {}
+    for e in edges:
+        key = (e.u_wf, e.v_wf, e.Rx, e.Ry, e.Rz)
+        previous = unique.setdefault(key, e)
+        if abs(previous.absH - e.absH) > 1e-7 + 1e-6 * e.absH:
+            raise ValueError(f"Inconsistent hopping magnitudes for {key}")
+    return list(unique.values())
 
 
 def add_shift(s: Tuple[int, int, int], R: Tuple[int, int, int]) -> Tuple[int, int, int]:
@@ -1255,13 +1256,11 @@ if __name__ == "__main__":
 
 ```
 
-要依次修改delta_floor的值来确保全局不会因为分子过小而导致错误。分别测试0.1，0.5，1 。
+**（5）筛选最近邻 Tc 对**
 
-(5) 与DFT结果的对比
+本例的两个面内基矢等长、夹角为 120°。同一 Tc 子晶格的六个最近邻平移为 \(\pm\mathbf a_1\)、\(\pm\mathbf a_2\) 和 \(\pm(\mathbf a_1+\mathbf a_2)\)。`j1_filter_sum.py` 按这六个位移筛选路径，再对指定列排序求和。晶格基矢改变时，需要同步更新 `J1_NETR`。
 
-上述代码都是从全局角度分析Ir和Ge究竟谁占超超交换的主导，而J1是DFT计算得到的J的主导，通过在
-
-**TB模型中计算J1元素分辨，来判断谁的贡献更大，代码如下：**
+`W_path` 是上面脚本输出的跃迁权重。旧数据另有一列 `score_num_over_denom`，包含能量分母。通过 `--metric` 选择对应的列。
 
 ```python
 
@@ -1281,29 +1280,32 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", required=True, help="path file (Ir_xxx.csv or Ge_xxx.csv)")
     ap.add_argument("--topk", type=int, default=100, help="sum topK scores after filtering to J1 shell")
+    ap.add_argument("--metric", choices=["W_path", "score_num_over_denom"], default="score_num_over_denom")
     args = ap.parse_args()
 
     df = pd.read_csv(args.csv)
 
-    # 兼容列名：文件中通常为 net_dRx/net_dRy/net_dRz 与 score_num_over_denom
-    for c in ["net_dRx", "net_dRy", "net_dRz", "score_num_over_denom", "mediator"]:
+    # 每个输入文件只包含一种桥接元素。
+    for c in ["net_dRx", "net_dRy", "net_dRz", args.metric, "mediator"]:
         if c not in df.columns:
             raise RuntimeError(f"missing column: {c}, have: {list(df.columns)}")
 
+    if df["mediator"].nunique() > 1:
+        raise ValueError("Supply one mediator per input file.")
     df["netR"] = list(zip(df["net_dRx"], df["net_dRy"], df["net_dRz"]))
     sub = df[df["netR"].isin(J1_NETR)].copy()
 
     if sub.empty:
         raise RuntimeError("No rows in J1 shell after filtering. Check your net_dR convention.")
 
-    sub = sub.sort_values("score_num_over_denom", ascending=False)
+    sub = sub.sort_values(args.metric, ascending=False)
 
     topk = min(args.topk, len(sub))
-    ssum = sub["score_num_over_denom"].head(topk).sum()
-    smax = sub["score_num_over_denom"].iloc[0]
+    ssum = sub[args.metric].head(topk).sum()
+    smax = sub[args.metric].iloc[0]
     med = sub["mediator"].iloc[0]
 
-    print(f"[INFO] file: {args.csv}")
+    print(f"[INFO] file: {args.csv}, metric: {args.metric}")
     print(f"[INFO] mediator (top row): {med}")
     print(f"[INFO] J1-shell rows: {len(sub)}")
     print(f"[INFO] top1 score: {smax:.6g}")
@@ -1315,53 +1317,55 @@ if __name__ == "__main__":
 
 ```
 
-**运行方法：**
+**运行方法**
 
 ```shell
-python j1_filter_sum.py --csv Ir_1.0_delta_floor.csv --topk 100
-python j1_filter_sum.py --csv Ge_1.0_delta_floor.csv --topk 100
+python j1_filter_sum.py --csv Ir.csv --metric W_path --topk 100
+python j1_filter_sum.py --csv Ge.csv --metric W_path --topk 100
 ```
 
-**上述依据：**
+上一步先保留评分最高的 2,000 条路径，再按端点筛选。若要统计壳层内的全部路径，需要同时放宽各步截断和 `--top_paths`。
 
-<img src="/img/超超交换路径/bg-t1.png" style="width:100%; margin-bottom:5px;">
 
-<img src="/img/超超交换路径/bg-t2.png" style="width:100%; margin-bottom:5px;">
+**计算记录**
 
-<img src="/img/超超交换路径/bg-t3.png" style="width:100%; margin-bottom:5px;">
+早期计算将四个跃迁矩阵元的模之积除以中间态能量差的乘积，结果记为 `score_num_over_denom`。为检验小分母对排序的影响，分别把能量分母的下限 `delta_floor` 设为 0.1、0.5 和 1.0 eV。下限取 1.0 eV 时，最近邻壳层的记录如下。
+
+| 桥接原子 | 路径 | 前 100 项评分之和 |
+| --- | --- | ---: |
+| Ir | Tc–Se–Ir–Se–Tc | 194.7 |
+| Ge | Tc–Se–Ge–Se–Tc | 71.2 |
+
+这组历史记录中，Ir 与 Ge 的评分之比约为 2.73。按上面的去重规则重新排序后，前 100 项的组成可能改变。
+
+要检验 \(J_1\) 对桥接原子的敏感性，可分别缩放 Se–Ir 和 Se–Ge 的跃迁块及其厄米共轭，在相同结构、电子数和自旋约定下重算 \(J_1\)，比较两次变化量的绝对值。
 
 ## <center>实际应用</center>
 
-比较Ir和Ge哪个贡献更大（上面已经完成），下方是在不考虑soc的情况下，分别对spin up和spin down进行贡献比较，确保spin up能代表性的指出交换路径是d-p杂化组成的。
+在不含自旋轨道耦合的共线自旋计算中，分别处理自旋向上和向下通道。两组计算采用相同的距离截断和跃迁阈值。
 
-(1) 产生1step文件
+**第一步，提取两个自旋通道的跃迁矩阵元。**
 
 ```shell
     python 1step.py --win wannier90.1.win --centres wannier90.1_centres.xyz --hr wannier90.1_hr.dat --tol 0.10 --min_absH 1e-3 --topk 30 --out_summary 1step_up.csv --pairs ALL --skip_same_atom_R0 --out_edges 2step_up.csv
 
     python 1step.py --win wannier90.2.win --centres wannier90.2_centres.xyz --hr wannier90.2_hr.dat --tol 0.10 --min_absH 1e-3 --topk 30 --out_summary 1step_dw.csv --pairs ALL --skip_same_atom_R0 --out_edges 2step_dw.csv
-```  
-
-(2) 产生2step文件
-
-```shell
-    python 2step.py --edges 2step_dw.csv --out dw.csv --mediators Ir --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-3 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6 --exclude_netR0 --delta_mode sequential --delta_floor 1e-3 --hr wannier90.2_hr.dat
-
-    python 2step.py --edges 2step_up.csv --out up.csv --mediators Ir --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-3 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6 --exclude_netR0 --delta_mode sequential --delta_floor 1e-3 --hr wannier90.1_hr.dat
-
-    python 2step.py --edges 2step_dw.csv --out dw.csv --mediators Ge --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-3 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6 --exclude_netR0 --delta_mode sequential --delta_floor 1e-3 --hr wannier90.2_hr.dat
-
-    python 2step.py --edges 2step_up.csv --out up.csv --mediators Ge --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-3 --top_paths 2000 --require_same_tc_atom --max_netR_L1 6 --exclude_netR0 --delta_mode sequential --delta_floor 1e-3 --hr wannier90.1_hr.dat
 ```
 
-(3)与DFT进行对比
+**第二步，分开保存两种桥接原子、两个自旋通道的结果。** 以下命令在 Bash 中运行，四个输出文件分别统计最近邻壳层内的 `W_path`。
 
-```shell
-    python compare_DFT_J1.py --csv dw.csv --topk 100
-    python compare_DFT_J1.py --csv up.csv --topk 100
+```bash
+for spin in up dw; do
+  for atom in Ir Ge; do
+    python 2step.py --edges "2step_$spin.csv" --out "$atom-$spin.csv" \
+      --mediators "$atom" --d_tcse 3.0 --d_sex 3.0 --min_absH 1e-3 \
+      --top_paths 2000 --require_same_tc_atom --max_netR_L1 6 &&
+    python j1_filter_sum.py --csv "$atom-$spin.csv" --metric W_path --topk 100
+  done
+done
 ```
 
-这一步的输出类似于
+**另一组计算记录。** 下面的 `up.csv` 使用含能量分母的评分，列出 Ge 通道的最大值和前 100 项之和。
 
 ```shell
     [INFO] file: up.csv
@@ -1371,4 +1375,4 @@ python j1_filter_sum.py --csv Ge_1.0_delta_floor.csv --topk 100
     [INFO] sum top100 score: 2565.74
 ```
 
-结论是，Ir比Ge贡献大的多，经过改变dleta_floor，也是一样的结论，spin up和spin down并不能在数量上严格一致，但只要都支持d-p-d-p-d结论即可，用前面的评分标准定量分析，用MLWFS 的spin up通道定性演示(因为spin down的图极为混乱，看不清化学键)
+这个输出只列出自旋向上通道中经 Ge 的路径。比较两个通道时，分别计算同一评分下的 Ir/Ge 比值，再结合轨道投影和 Wannier 函数的空间分布，判断 Tc 的 d 轨道与 Se 的 p 轨道如何杂化。

@@ -3,7 +3,7 @@ layout: default
 ---
 <!-- Page Header -->
 {% if page.background %}
-<header class="masthead" style="background-image: url('{{ page.background | prepend: site.baseurl | replace: '//', '/' }}')">
+<header class="masthead{% if page.background contains '/assets/covers/' %} post-art{% endif %}" style="background-image: url('{{ page.background | prepend: site.baseurl | replace: '//', '/' }}')">
   {% else %}
   <header class="masthead">
     {% endif %}
@@ -35,7 +35,7 @@ layout: default
 <link rel="stylesheet" href="{{ '/assets/css/reader.css' | relative_url }}">
 <main class="reader" id="reader">
   <div class="reader-progress" aria-hidden="true"></div>
-  <article class="reader-article">
+  <article class="reader-article"{% if page.search == false %} data-no-search{% endif %}>
     <div class="reader-actions">
       <button class="reader-save" type="button" aria-pressed="false" hidden
               data-path="{{ page.url | relative_url | escape }}" data-title="{{ page.title | escape }}"

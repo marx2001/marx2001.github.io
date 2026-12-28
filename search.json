@@ -3,7 +3,8 @@ layout: null
 permalink: /search.json
 ---
 [
-{% for post in site.posts %}
+{% assign searchable = site.posts | where_exp: "post", "post.search != false" %}
+{% for post in searchable %}
   {% assign index = post.content | search_index %}
   {
     "title": {{ post.title | jsonify }},

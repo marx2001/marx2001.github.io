@@ -5,6 +5,7 @@
   const form = root.querySelector('form');
   const field = form.elements.q;
   const output = root.querySelector('#search-results');
+  const study = root.querySelector('.study-hits');
   const count = root.querySelector('.result-count');
   const recent = root.querySelector('.recent-searches');
   const pages = root.querySelector('nav');
@@ -131,12 +132,61 @@
     root.dispatchEvent(new CustomEvent('search-results', {detail:{matches,paged}}));
   }
 
+  let studyQuery = '';
+  async function showStudy(query) {
+    if (query && query === studyQuery) return;
+    studyQuery = query;
+    study.hidden = true;
+    study.replaceChildren();
+    if (!query) return;
+    try {
+      const hits = await StudySearch.search(root, query);
+      if (!hits.length || query !== studyQuery) return;
+      const heading = document.createElement('h2');
+      heading.textContent = '知识库与视频';
+      const list = document.createElement('div');
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.textContent = '显示更多';
+      let offset = 0;
+      function append(size) {
+        for (const hit of hits.slice(offset, offset + size)) {
+          const row = document.createElement('div');
+          row.className = 'study-row';
+          const title = document.createElement('a');
+          title.href = hit.url;
+          title.textContent = hit.post.title;
+          const meta = document.createElement('small');
+          meta.textContent = StudySearch.labels[hit.kind] + ' · ' + hit.section;
+          const snippet = document.createElement('p');
+          snippet.textContent = hit.snippet;
+          row.append(title, meta, snippet, StudySearch.sources(hit));
+          list.append(row);
+          offset++;
+        }
+        more.hidden = offset >= hits.length;
+      }
+      more.addEventListener('click', () => append(5));
+      append(2);
+      study.replaceChildren(heading, list, more);
+      study.hidden = false;
+    } catch {
+      if (studyQuery !== query) return;
+      studyQuery = '';
+      study.textContent = '知识库暂时无法加载，仍可搜索文章。';
+      study.hidden = false;
+    }
+  }
+
   function render() {
     const text = field.value.trim().replace(/\s+/g, ' ');
     const { category, year, tag } = form.elements;
     // Deep links can build the filters directly from the full index.
-    const filteredBy = filterNames.some(name => filtersReady ? form.elements[name].value : params.get(name));
+    const value = name => filtersReady ? form.elements[name].value : params.get(name);
+    const filteredBy = filterNames.some(value);
+    const withStudy = !value('year') && !value('tag') && (!value('category') || value('category') === 'learning');
     if (!text && !filteredBy) {
+      showStudy('');
       if (pending?.kind === 'index') {
         pending.controller.abort();
         pending = null;
@@ -149,6 +199,8 @@
       return;
     }
     if (!posts) {
+      present([]);
+      showStudy(withStudy && page === 1 ? text : '');
       load('index');
       return;
     }
@@ -161,8 +213,9 @@
     const hits = retrieval.search(filtered, text, { browse: !text });
     const totalPages = Math.max(1, Math.ceil(hits.length / perPage));
     page = Math.min(totalPages, Math.max(1, Math.trunc(page)));
+    showStudy(withStudy && page === 1 ? text : '');
     const start = (page - 1) * perPage;
-    count.textContent = hits.length ? '共 ' + hits.length + ' 篇文章' : '没有匹配的文章，请尝试其他关键词或放宽筛选。';
+    count.textContent = hits.length ? '共 ' + hits.length + ' 篇文章' : '没有匹配的博客文章。';
     output.replaceChildren();
     for (const hit of hits.slice(start, start + perPage)) renderPost(hit, terms);
 
@@ -183,7 +236,6 @@
     clearTimeout(timer);
     page = 1;
     updateAskLink();
-    root.dispatchEvent(new CustomEvent('search-query'));
     render();
   }
 
@@ -210,6 +262,9 @@
     search();
   });
   recent.querySelector('button').addEventListener('click', () => saveRecent(true));
+  study.addEventListener('click', event => {
+    if (event.target.closest('a')) saveRecent();
+  });
   output.addEventListener('click', event => {
     if (event.target.closest('a')) saveRecent();
   });

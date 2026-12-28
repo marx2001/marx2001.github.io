@@ -1,5 +1,5 @@
 ---
-background: /img/bg-sci-log.jpg
+background: auto
 categories: learning
 layout: post
 permalink: /learning/20261210-quantum-angular-momentum-coupling

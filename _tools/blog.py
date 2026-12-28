@@ -19,23 +19,23 @@ LOCAL = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".cache"))
 CACHE = LOCAL / "MrX-Preview" / hashlib.sha256(str(ROOT).encode()).hexdigest()[:10]
 HOME = "http://127.0.0.1:4190/"
 SECTIONS = {
-    "sci-note": ("科研笔记", "sci-note_posts", "sci-note"),
-    "sci-log": ("科研日志", "sci-log_posts", "sci-log"),
-    "learning": ("学习", "learning", "sci-log"),
-    "reading": ("阅读", "reading", "reading"),
-    "writing": ("写作", "writing", "sci-log"),
-    "life": ("生活", "life_posts", "life"),
+    "sci-note": ("科研笔记", "sci-note_posts"),
+    "sci-log": ("科研日志", "sci-log_posts"),
+    "learning": ("学习", "learning"),
+    "reading": ("阅读", "reading"),
+    "writing": ("写作", "writing"),
+    "life": ("生活", "life_posts"),
 }
 
 
 def new_post():
-    for i, (slug, (name, _, _)) in enumerate(SECTIONS.items(), 1):
+    for i, (slug, (name, _)) in enumerate(SECTIONS.items(), 1):
         print(f"{i}  {name}  {slug}")
     choice = input("栏目序号（回车选科研笔记） > ").strip() or "1"
     if choice not in map(str, range(1, len(SECTIONS) + 1)):
         raise ValueError("请选择 1 到 6。")
     category = list(SECTIONS)[int(choice) - 1]
-    _, folder, image = SECTIONS[category]
+    _, folder = SECTIONS[category]
     title = input("文章标题 > ").strip()
     if not title:
         raise ValueError("标题不能为空。")
@@ -53,7 +53,6 @@ def new_post():
     template = (TOOLS / "文章模板.md").read_text("utf-8")
     text = template.replace("categories: sci-note", f"categories: {category}")
     text = text.replace("/sci-note_posts/20261226-example/", url)
-    text = text.replace("bg-sci-note.jpg", f"bg-{image}.jpg")
     text = text.replace("2026-12-26", now.date().isoformat())
     if script:
         text = text.replace("# script_note: true", "script_note: true")
@@ -79,8 +78,23 @@ def headers():
             yield post, "".join(lines)
 
 
+def privacy_check(post):
+    # Print locations, never the possible value. A Git commit includes the source.
+    patterns = {
+        "疑似凭据": r"""系统密码|(?:密码|口令|密钥|秘钥|(?:\b|_)(?:password|passwd|api[_-]?key|access[_-]?token|secret[_-]?key))["']?\s*[:=：]\s*\S""",
+        "本机目录": r"\b[A-Za-z]:[\\/]+(?:1_ML|论文|Users)[\\/]+",
+    }
+    lines = post.read_text("utf-8-sig").splitlines()
+    for label, pattern in patterns.items():
+        rule = re.compile(pattern, re.I)
+        found = [i for i, line in enumerate(lines, 1) if rule.search(line)]
+        if found:
+            print(f"提交前检查 {post.name} 第 {found[0]} 行，共 {len(found)} 处{label}。构建过滤不会修改 Git 源文件。")
+
+
 def preflight():
     for post, header in headers():
+        privacy_check(post)
         if not header:
             raise ValueError(f"{post.name} 文件开头缺少成对的 ---")
         match = re.match(r"^(\d{4}-\d{1,2}-\d{1,2})-.+", post.stem)

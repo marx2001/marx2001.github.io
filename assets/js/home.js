@@ -19,8 +19,8 @@
     last = fraction;
 
     // Stagger the two drawings to avoid doubled outlines. No timers or wheel capture.
-    const openArt = 1 - smoothstep(fraction / .5);
-    const compactArt = smoothstep((fraction - .16) / .84);
+    const openArt = 1 - smoothstep(fraction / .66);
+    const compactArt = smoothstep((fraction - .06) / .94);
     cover.style.setProperty('--open-art', openArt.toFixed(5));
     cover.style.setProperty('--compact-art', compactArt.toFixed(5));
 
@@ -43,19 +43,13 @@
     schedule();
   }
 
-  function restore() {
-    cover.classList.remove('is-ready');
-    measure();
-    requestAnimationFrame(() => cover.classList.add('is-ready'));
-  }
-
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', measure);
-  window.addEventListener('pageshow', restore);
+  window.addEventListener('pageshow', measure);
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(measure);
     observer.observe(cover);
     observer.observe(document.body);
   }
-  restore();
+  measure();
 })();

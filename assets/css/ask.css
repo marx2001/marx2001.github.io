@@ -10,6 +10,7 @@
 .ask-output .extract, .ask-output .generated {font:17px/1.85 var(--sans); border-left:3px solid #8ec8cf; padding-left:16px;}
 .ask-output a, .ask-links a, .ask-links summary {color:#006f85;}
 .ask-output .generated {white-space:pre-line;}
+.ask-output .extract p,.ask-output details p {white-space:pre-line;}
 .ask-output details {padding:11px 0; border-top:1px solid var(--rule);}
 .notebook-ask summary {cursor:pointer;}
 .ask-output details p, .ask-links {font-size:15px; color:#536778;}

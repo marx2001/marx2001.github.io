@@ -11,6 +11,7 @@
     const browsing = state.matches === null;
     const showGraph = browsing || (state.matches.length > 0 && location.hash === '#graph');
     graph.hidden = !showGraph;
+    root.classList.toggle('graph-active', showGraph);
     results.hidden = showGraph;
     pages.hidden = showGraph || !state.paged;
     summary.hidden = browsing;

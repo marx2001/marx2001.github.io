@@ -3,6 +3,11 @@
 require "cgi"
 
 module BlogSearch
+  # Topic and related-post summaries only contain URLs, not the search flag.
+  def search_urls(urls, allowed)
+    Array(urls) & allowed
+  end
+
   # Record the IDs Jekyll actually assigned, including suffixes on repeated headings.
   HEADING = /<h[1-6]\b[^>]*?\sid=["']([^"']+)["'][^>]*>(.*?)<\/h[1-6]>/im
 

@@ -84,6 +84,15 @@ module Jekyll
         end
         section = site.data["sections"][data["categories"].first]
         data["section"] = section
+        # Both copied templates and the local post wizard use this default.
+        category = data["categories"].first
+        if data["background"].nil? || data["background"] == "auto"
+          data["background"] = if %w[learning writing].include?(category)
+                                 "/assets/covers/#{category}.webp"
+                               else
+                                 "/img/bg-#{category}.jpg"
+                               end
+        end
         data["tags"] = (Array(data["tags"]) + [section]).compact.uniq
       end
 

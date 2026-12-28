@@ -2,11 +2,11 @@
 layout: default
 title: 笔记问答
 permalink: /ask/
-description: 在博客笔记中查找答案，回到原文核对。
+description: 在博客文章、学科概念、章节笔记和视频字幕中查找答案，回到出处核对。
 ---
 <link rel="stylesheet" href="{{ '/assets/css/search.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/ask.css' | relative_url }}">
-<main class="site-search notebook-ask" data-index="{{ '/search.json' | relative_url }}">
+<main class="site-search notebook-ask" data-index="{{ '/search.json' | relative_url }}" data-learning="{{ '/learning/' | relative_url }}">
   <h2>笔记问答</h2>
   <form action="{{ page.url | relative_url }}" method="get" role="search">
     <div class="query-bar">
@@ -17,7 +17,7 @@ description: 在博客笔记中查找答案，回到原文核对。
   <div class="questions">
     <button type="button">如何用 VASP 计算能带？</button>
     <button type="button">怎样使用 TB2J 计算 DMI？</button>
-    <button type="button">量子力学里的角动量是什么？</button>
+    <button type="button">密度矩阵是什么？</button>
   </div>
   <noscript>请启用 JavaScript 查看原文摘答。</noscript>
   <div class="ask-status" role="status"></div>
@@ -25,7 +25,7 @@ description: 在博客笔记中查找答案，回到原文核对。
     <h3>原文摘答</h3>
     <div class="extract"></div>
     <div class="generated" aria-live="polite" hidden></div>
-    <h3>参考笔记</h3>
+    <h3>参考出处</h3>
     <div class="evidence"></div>
   </section>
   <div class="ask-links">
@@ -39,4 +39,5 @@ description: 在博客笔记中查找答案，回到原文核对。
   </div>
 </main>
 <script defer src="{{ '/assets/js/retrieval.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/study-search.js' | relative_url }}"></script>
 <script type="module" src="{{ '/assets/js/ask.js' | relative_url }}"></script>

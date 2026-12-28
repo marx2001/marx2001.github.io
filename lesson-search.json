@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /learning/lesson-search.json
+---
+{{ site.data.lesson_search | jsonify }}

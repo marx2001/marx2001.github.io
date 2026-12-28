@@ -28,6 +28,21 @@ body [hidden] {display:none !important;}
 header.masthead :is(.site-heading,.page-heading,.post-heading) {padding:130px 0 105px;}
 header.masthead .post-heading {overflow-wrap:anywhere;}
 header.masthead .post-heading .meta + .meta {margin-top:6px;}
+/* Keep the whole illustration in view and preserve the reader's title column. */
+header.masthead.post-art {
+  background-color:#082336;
+  background-position:calc(100% - max(0px, 50vw - 640px)) calc(50% + 24px);
+  background-size:min(58%, 625px) auto;
+}
+header.masthead.post-art .overlay {
+  background:linear-gradient(90deg, #082336 28%, #082336dc 46%, #08233645 77%, transparent);
+  opacity:1;
+}
+header.masthead.post-art .post-heading {text-shadow:0 1px 8px #071e30b3;}
+@media(max-width:767px) {
+  header.masthead.post-art {background-position:right calc(50% + 28px);background-size:min(100%, 398px) auto;}
+  header.masthead.post-art .overlay {background:linear-gradient(90deg,#082336e8,#08233682);}
+}
 #posts-container {overflow-wrap:anywhere;}
 #mainNav.is-fixed {top:0; transform:translate3d(0,-100%,0);}
 #mainNav.is-visible {transform:translate3d(0,0,0);}
@@ -54,13 +69,13 @@ header.illustrated-banner .page-heading { text-align:left; }
 header.illustrated-banner .page-heading h1 { font-size:clamp(32px, 6.2vw, 80px); }
 header.illustrated-banner .page-heading .subheading { font-size:clamp(16px, 2vw, 24px); }
 @media (max-width:991px) {
-  .illustrated-banner img { top:60%; width:59%; right:-5%; }
+  .illustrated-banner img { top:60%; width:56%; right:0; }
 }
 @media (max-width:640px) {
   header.illustrated-banner .page-heading { padding:124px 0 56px; margin-right:-12px; }
   header.illustrated-banner .page-heading h1 { font-size:clamp(24px, 7.5vw, 44px); white-space:nowrap; }
   header.illustrated-banner .page-heading .subheading { font-size:clamp(13px, 3.5vw, 17px); line-height:1.3; text-wrap:balance; }
-  .illustrated-banner img { top:63%; width:61%; right:-6%; }
+  .illustrated-banner img { top:63%; width:56%; right:0; }
 }
 /* Reserve the cover height so switching layouts cannot shift the post list. */
 header.home-cover {
@@ -69,8 +84,8 @@ header.home-cover {
   --compact-height: clamp(290px, 44vh, 392px);
   --nav-space: 58px;
   --enlarge: .16;
-  --art-width: 54%;
-  --art-shift: 25%;
+  --art-width: 52%;
+  --art-shift: 24%;
   --art-opacity: 1;
   --open-art: 1;
   --compact-art: 0;
@@ -94,7 +109,7 @@ header.home-cover {
   z-index:-1;
   left:50%;
   top:50%;
-  width:var(--art-full);
+  width:min(100%, var(--art-full));
   max-width:none;
   height:auto;
   transform:translate(-50%, -50%);
@@ -143,19 +158,13 @@ header.home-cover {
   margin-inline:0;
   transform:none;
 }
-/* The artwork follows scroll position, even when reduced motion is enabled.
-   Only the two fixed title positions have a short, sequential dissolve. */
+/* Swap title positions atomically while the artwork follows the scroll position. */
 .home-cover:not(.is-compact) .home-compact,
 .home-cover.is-compact .home-open {pointer-events:none;}
 .home-cover:not(.is-compact) .home-compact .home-intro,
 .home-cover.is-compact .home-open .home-intro {opacity:0;}
-.home-cover.is-ready .home-intro {transition:opacity 85ms ease-in;}
-.home-cover.is-ready.is-compact .home-compact .home-intro,
-.home-cover.is-ready:not(.is-compact) .home-open .home-intro {
-  transition:opacity 155ms ease-out 85ms;
-}
 @media (prefers-reduced-motion:no-preference) {
-  .home-open img {transform:translate(-50%, -50%) scale(calc(1 + .025 * (1 - var(--open-art))));}
+  .home-open img {transform:translate(-50%, -50%) scale(calc(.975 + .025 * var(--open-art)));}
   .home-compact img {transform:translate(-50%, -50%) scale(calc(.97 + .03 * var(--compact-art)));}
 }
 .post-title .pinned {display:inline-block; vertical-align:middle; font:600 14px/1.5 var(--sans); color:#05758a; margin-right:.75em;}
@@ -280,7 +289,7 @@ footer .extra-links {display:flex; justify-content:center; flex-wrap:wrap; gap:1
   .wrap {width:calc(100% - 40px);}
   header.masthead :is(.site-heading,.page-heading,.post-heading) {padding:128px 0 70px;}
   .home-layout {max-width:760px; margin:auto;}
-  header.home-cover {--compact-height:320px; --nav-space:70px; --art-width:62%; --art-shift:26%;}
+  header.home-cover {--compact-height:320px; --nav-space:70px; --art-width:56%; --art-shift:22%;}
   .home-sidebar {margin:32px 0;}
   .home-front .home-sidebar {display:contents;}
   .home-picks {
@@ -315,20 +324,17 @@ footer .extra-links {display:flex; justify-content:center; flex-wrap:wrap; gap:1
     --compact-height:260px;
     --nav-space:64px;
     --enlarge:.12;
-    --art-width:100%;
-    --art-shift:31%;
-    --art-opacity:.46;
-    --art-full:min(178vw, var(--open-height) * 2.18);
+    --art-width:56%;
+    --art-shift:22%;
+    --art-opacity:.88;
+    --art-full:min(100%, var(--open-height) * 1.9);
     margin-bottom:30px;
   }
-  /* Keep the science illustrations inside narrow covers. */
-  .home-cover img[src$="/covers/sci-log.webp"],
-  .home-cover img[src$="/covers/sci-note.webp"] {
-    --art-full:min(132%, var(--open-height) * 1.9);
-    --art-width:64%;
-    --art-shift:24%;
-    --art-opacity:.78;
-  }
+  .home-compact .home-intro .cover-title {font-size:clamp(24px,7.5vw,42px);}
+  .home-compact .home-intro p {font-size:clamp(13px,3.6vw,16px); line-height:1.55;}
+  .home-compact img {mask-image:linear-gradient(90deg,transparent,#000 20%); }
+  .home-compact:has(p) img {mask-image:linear-gradient(90deg,transparent,#000 38%);}
+  .home-compact:has(p) .cover-title {font-size:clamp(23px,7.1vw,38px);}
   .home-intro .cover-title {font-size:clamp(35px,10.3vw,50px);}
   .home-intro p {font-size:16px; margin-top:8px;}
   .home-section h2 {font-size:20px;}
@@ -348,9 +354,7 @@ footer .extra-links {display:flex; justify-content:center; flex-wrap:wrap; gap:1
   .page-x {padding-block:0 36px;}
   #posts-container .post-preview>a .post-title {font-size:clamp(22px,6.5vw,28px);}
 }
-@media (max-width:350px) {
-  .home-cover img[src$="/covers/sci-note.webp"] { --art-width:56%; --art-shift:25%; }
-}
+
 @media print {
   #mainNav, footer, .notes-end, .page-heading, .illustrated-banner img, .masthead .overlay {display:none!important;}
   header.masthead {background:none!important; margin:0;}

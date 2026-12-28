@@ -185,6 +185,20 @@
 .search-hub .search-toggle:hover {text-decoration:underline; text-underline-offset:4px;}
 .search-hub #search-results:not(:empty) {margin-top:10px;}
 .search-hub .site-search article p {max-width:60em;}
+.study-hits {margin:22px 0; overflow-wrap:anywhere;}
+.study-hits h2 {margin:0; font-size:18px;}
+.study-row {padding:12px 0; border-bottom:1px solid var(--line);}
+.study-row>a {font:700 17px/1.55 var(--sans); color:var(--ink);}
+.study-row small {color:var(--muted); margin-left:12px; font-size:14px;}
+.study-row p {margin:4px 0; color:#445767; font-size:15px; line-height:1.7;}
+.study-row>a:hover,.study-links a:hover {text-decoration:underline;}
+.study-links {display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:4px; font:14px/1.7 var(--sans);}
+.study-links a,.study-row>a:hover {color:#006f85;}
+.study-hits>button {margin:6px 0 0; padding-left:0;}
+.search-hub .graph-active .study-hits {display:none;}
+@media(max-width:600px) {
+  .study-row small {display:block; margin-left:0;}
+}
 @media(max-width:991px) {
   .search-hub .site-search {width:calc(100% - 40px);}
 }

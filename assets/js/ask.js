@@ -128,30 +128,44 @@ async function ask() {
       if (!response.ok) throw Error();
       return response.json();
     });
-    const posts = await index;
+    const [articles, knowledge] = await Promise.allSettled([index, StudySearch.search(main, query)]);
     if (id !== version) return;
-    const hits = BlogRetrieval.search(posts, query, {limit:5, question:true});
+    if (articles.status === 'rejected') index = null;
+    const posts = BlogRetrieval.search(articles.value || [], query, {limit:5, question:true});
+    const study = knowledge.value || [];
+    const first = study[0];
+    const direct = first && (first.rank <= 3 || !posts.length);
+    const related = study.slice(0, 3);
+    const hits = (direct ? [...related, ...posts] : [...posts.slice(0, 3), ...related, ...posts.slice(3)]).slice(0, 5);
+    const unavailable = [articles.status === 'rejected' && '文章', knowledge.status === 'rejected' && '知识库'].filter(Boolean);
+    status.textContent = unavailable.length ? unavailable.join('和') + '索引暂时不可用。' : '';
     if (!hits.length) {
-      status.textContent = '没有找到足够的笔记依据。试试更短的关键词或站内搜索。';
+      status.textContent += '没有找到匹配的内容。试试更短的关键词或站内搜索。';
       return;
     }
-    status.textContent = '';
-    const selection = extract(hits, query);
     const extractBox = el('.extract');
     extractBox.replaceChildren();
-    if (!selection.length) extractBox.textContent = '相关内容以公式或代码为主，请打开下方笔记查看上下文。';
-    selection.forEach(({i, text}) => {
-      const line = element('p', text + ' ');
-      line.append(source(hits[i], '[' + (i+1) + ']'));
-      extractBox.append(line);
-    });
+    if (direct) {
+      const line = element('p', first.snippet + ' ');
+      line.append(source(first, '[1]'));
+      extractBox.append(element('strong', first.post.title), line, StudySearch.sources(first));
+    } else {
+      const articles = hits.filter(hit => !hit.kind);
+      const selection = extract(articles, query);
+      if (!selection.length) extractBox.textContent = '相关内容以公式或代码为主，请打开下方笔记查看上下文。';
+      selection.forEach(({i, text}) => {
+        const line = element('p', text + ' ');
+        line.append(source(articles[i], '[' + (hits.indexOf(articles[i])+1) + ']'));
+        extractBox.append(line);
+      });
+    }
     const evidence = el('.evidence');
     evidence.replaceChildren();
     hits.forEach((hit,i) => {
       const more = element('details');
-      const label = '[' + (i+1) + '] ' + hit.post.title;
-      more.append(element('summary',label), element('p',hit.snippet),
-        source(hit, (hit.section || '查看原文') + ' →'));
+      const label = '[' + (i+1) + '] ' + hit.post.title + (hit.kind ? ' · ' + hit.section : '');
+      more.append(element('summary', label), element('p', hit.snippet),
+        hit.kind ? StudySearch.sources(hit) : source(hit, (hit.section || '查看原文') + ' →'));
       evidence.append(more);
     });
     current = {id, hits, query};

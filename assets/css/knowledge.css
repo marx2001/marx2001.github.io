@@ -172,7 +172,6 @@
   .learning-news:has(.lesson-film:not([hidden])) .learning-post {flex-flow:row nowrap; align-items:center; gap:10px; justify-content:space-between; padding-block:10px;}
   .learning-news:has(.lesson-film:not([hidden])) .learning-post strong {font-size:16px; line-height:1.4;}
   .learning-news:has(.lesson-film:not([hidden])) .learning-post time {flex:none; font-size:13px; margin:0;}
-  .learning-news:has(.lesson-film:not([hidden])) .film-caption {max-height:6.8em; overflow:auto;}
 }
 @media(max-width:991px) {
   .lesson-film {margin:0 0 20px;}
@@ -180,3 +179,54 @@
   .lesson-film .film-tools {min-height:40px; margin-bottom:12px;}
 }
 @media print {.lesson-film {display:none !important;}}
+
+/* Draw the same lecture at sidebar and full-screen sizes, without a movie download. */
+.lesson-motion {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:center;
+  width:100%; background:radial-gradient(ellipse at 55% 45%,#0e364a,#071e30 75%);
+  color:#f2f9fc; border-radius:10px; overflow:hidden;
+}
+.lesson-motion>svg {display:block; width:100%; height:auto; aspect-ratio:1152/605; cursor:pointer; user-select:none; min-height:0;}
+.lesson-motion .motion-label {color:#f2f9fc;}
+.lesson-motion .motion-label.is-focus {color:#ffcd77;}
+.motion-controls {
+  display:flex; align-items:center; gap:6px; background:#061824; padding:2px 7px;
+  font:12px/1.3 var(--sans); font-variant-numeric:tabular-nums; white-space:nowrap; color:#f0f7fa;
+}
+.motion-controls input {min-width:24px; flex:1; cursor:pointer; accent-color:#60dfd2; height:23px; margin:0;}
+.motion-controls button {
+  color:inherit; padding:0 4px; min-width:29px; height:32px; font:600 14px/1 var(--sans);
+  background:none; border:none; cursor:pointer; border-radius:5px;
+}
+.motion-controls button:last-child {font-size:21px;}
+.motion-controls button:hover,.motion-controls button:focus-visible {background:#204353;}
+.lesson-motion:fullscreen {width:100%;height:100%;border-radius:0;}
+html:has(.lesson-motion.expanded) {overflow:hidden;}
+.lesson-motion.expanded .motion-reading {overscroll-behavior:contain;}
+.lesson-motion.expanded {position:fixed; inset:0; width:100%; height:100%; z-index:10000; border-radius:0;}
+.lesson-motion:fullscreen>svg,.lesson-motion.expanded>svg {height:0;flex:1;}
+.lesson-motion:fullscreen .motion-controls,.lesson-motion.expanded .motion-controls {padding:5px 2%;gap:13px;font-size:14px;}
+@media(prefers-reduced-motion:no-preference) {
+  .motion-label,.lesson-motion line {transition:color .35s,stroke .35s,stroke-width .35s;}
+  .lesson-motion.is-running .motion-panel {animation:lesson-show .34s ease-out;}
+  .lesson-motion.is-running .motion-label.is-focus circle:last-child {animation:lesson-focus 2.8s ease-in-out infinite;}
+  @keyframes lesson-show {from{opacity:.12;transform:translateY(5px)} to{opacity:1;transform:translateY(0)}}
+  @keyframes lesson-focus {50%{stroke-width:8;stroke-opacity:.7}}
+}
+.lesson-motion .motion-label text {paint-order:stroke; stroke:#0a2639; stroke-width:3px; stroke-linejoin:round;}
+.motion-reading {display:none;}
+.lesson-motion.is-stacked>svg {
+  flex:none; width:min(100%,57vh); height:auto; aspect-ratio:617/498; align-self:center; overflow:hidden;
+}
+.lesson-motion.is-diagram>svg {aspect-ratio:617/498;}
+.motion-reading strong:empty {display:none;}
+.lesson-motion.is-stacked .motion-reading {
+  display:block; min-height:0; overflow:auto; padding:1em 7% 1.1em; white-space:pre-line;
+  overflow-wrap:anywhere; font:clamp(16px,4.2vw,24px)/1.7 var(--sans);
+}
+.motion-reading strong {display:block; color:#ffcd77; margin-bottom:.45em; font-size:1.18em;}
+.lesson-motion.is-stacked .motion-controls {gap:6px; font-size:12px; padding-bottom:max(6px,env(safe-area-inset-bottom));}
+.lesson-motion.is-stacked .motion-controls,.lesson-motion.is-stacked>svg {flex-shrink:0;}
+.lesson-motion.is-stacked .motion-controls {margin-top:auto;}
+.lesson-motion.is-stacked .motion-reading {margin-top:0;}
+.lesson-motion.is-stacked>svg {margin-top:auto;}

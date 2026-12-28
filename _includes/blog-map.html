@@ -29,6 +29,8 @@
   <p id="map-fallback"><a href="{{ '/topics/' | relative_url }}">浏览专题</a> · <a href="{{ '/archive/' | relative_url }}">查看全部笔记</a></p>
 </section>
 
+{% assign searchable = site.posts | where_exp: "post", "post.search != false" %}
+{% assign searchable_urls = searchable | map: 'url' %}
 {% capture map_data %}
 {
   "topics": [
@@ -36,18 +38,18 @@
       {
         "title": {{ pair[1].name | jsonify }},
         "url": {{ '/topics/' | append: pair[0] | append: '/' | relative_url | jsonify }},
-        "members": {{ pair[1].articles | map: 'url' | jsonify }}
+        "members": {{ pair[1].articles | map: 'url' | search_urls: searchable_urls | jsonify }}
       }{% unless forloop.last %},{% endunless %}
     {% endfor %}
   ],
   "notes": [
-    {% for post in site.posts %}
+    {% for post in searchable %}
       {
         "title": {{ post.title | jsonify }},
         "url": {{ post.url | jsonify }},
         "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
         "tags": {{ post.tags | jsonify }},
-        "related": {{ post.related | map: 'url' | jsonify }},
+        "related": {{ post.related | map: 'url' | search_urls: searchable_urls | jsonify }},
         "series": {{ post.series_nav.name | jsonify }},
         "order": {{ post.series_nav.index | jsonify }}
       }{% unless forloop.last %},{% endunless %}

@@ -5,14 +5,13 @@ permalink: /search/
 description: 搜索文章和学科概念，或从博客图谱探索专题、系列和笔记。
 ---
 <link rel="stylesheet" href="{{ '/assets/css/search.css' | relative_url }}">
-<link rel="stylesheet" href="{{ '/assets/css/knowledge.css' | relative_url }}">
 <main class="search-hub">
     <section id="articles" class="site-search wrap" aria-label="文章搜索" data-catalog="{{ '/search-catalog.json' | relative_url }}"
-        data-index="{{ '/search.json' | relative_url }}">
+        data-index="{{ '/search.json' | relative_url }}" data-learning="{{ '/learning/' | relative_url }}">
     <form role="search" action="{{ page.url | relative_url }}" method="get">
       <div class="query-bar">
         <input id="search-input" name="q" type="search" aria-label="搜索关键词" autocomplete="off"
-               placeholder="搜索标题、正文、公式、代码或概念" maxlength="180">
+               placeholder="搜索文章、公式、代码、概念或视频字幕" maxlength="180">
         <button type="submit">搜索</button>
       </div>
       <div class="search-filters">
@@ -29,7 +28,7 @@ description: 搜索文章和学科概念，或从博客图谱探索专题、系�
       <button type="button">清空记录</button>
     </div>
     <noscript>请启用 JavaScript 使用站内搜索。</noscript>
-    <div class="concept-hits" data-index="{{ '/learning/concepts.json' | relative_url }}" hidden></div>
+    <section class="study-hits" aria-label="知识库与视频" hidden></section>
     <div class="search-summary" hidden>
       <p class="result-count" role="status" tabindex="-1"></p>
       <button type="button" class="search-toggle" aria-controls="graph search-results" hidden>用图谱查看</button>
@@ -44,7 +43,6 @@ description: 搜索文章和学科概念，或从博客图谱探索专题、系�
 {% include blog-map.html %}
 </main>
 <script defer src="{{ '/assets/js/retrieval.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/study-search.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/search-views.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/js/search.js' | relative_url }}"></script>
-
-<script defer src="{{ '/assets/js/knowledge.js' | relative_url }}"></script>

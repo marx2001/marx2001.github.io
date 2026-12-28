@@ -1,23 +1,19 @@
 (() => {
   'use strict';
   const atlas = document.querySelector('.atlas');
-  const hits = document.querySelector('.concept-hits');
   const player = document.querySelector('[data-lesson-player]');
   const preview = player && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
   // Resolve relative to this script so project Pages and custom domains also work.
   const lessons = new URL('../lessons/', document.currentScript.src);
   const published = group => /^[shqa](?:[0-9]{2})?$/.test(group);
-  let request, playingKey = '';
+  let request, playingKey = '', dispose = () => {};
   async function selectLesson(key, group, note = false) {
-    if (!player || key === playingKey) return;
-    playingKey = key;
+    const target = new URLSearchParams(location.search);
+    const identity = [key,target.get('clip'),target.get('at')].join(':');
+    if (!player || identity === playingKey) return;
+    playingKey = identity;
     request?.abort();
-    const old = player.querySelector('video');
-    if (old) {
-      old.pause();
-      old.removeAttribute('src');
-      old.load();
-    }
+    dispose();
     player.hidden = true;
     player.replaceChildren();
     const bundled = published(group);
@@ -39,10 +35,6 @@
         clips = data.clips;
       }
       if (!clips.length) return;
-      const video = document.createElement('video');
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = 'metadata';
       const toolbar = document.createElement('div');
       toolbar.className = 'film-tools';
       const heading = document.createElement('h2');
@@ -65,34 +57,74 @@
         picks.add(new Option(name, clip.key));
       }
       toolbar.append(heading, options.length === 1 ? label : picks);
-      let cues;
-      function pick() {
+      const slot = document.createElement('div');
+      let media, save;
+      function pick(initial = false) {
+        dispose();
         const clip = options[picks.selectedIndex];
-        video.pause();
-        cues = clip.cues;
+        const key = 'lesson:time:' + clip.key;
+        const cues = clip.cues;
+        let start = 0;
+        try { start = Number(sessionStorage.getItem(key)) || 0; } catch {}
+        const instant = initial && target.has('at') ? Number(target.get('at')) : NaN;
+        if (Number.isFinite(instant)) start = instant;
+        start = Math.max(0, Math.min(start, clip.duration || cues[cues.length-1][0]+900));
         jump.replaceChildren(...cues.map(([s,title]) => new Option(stamp(s) + '　' + title, String(s))));
-        caption.textContent = cues[0][2];
-        video.setAttribute('aria-label',clip.title + ' · 视频讲解');
-        const file = clip.key + '.mp4#t=0.01';
-        video.src = bundled ? new URL(group + '/' + file, lessons).href : '/api/lessons/' + file;
+        function showCue(i) {
+          jump.selectedIndex = i;
+          caption.textContent = cues[i][2];
+        }
+        if (clip.frames) {
+          media = window.LessonMotion.create(clip, start, showCue);
+        } else {
+          const video = document.createElement('video');
+          video.controls = video.playsInline = true;
+          video.preload = 'metadata';
+          video.setAttribute('aria-label',clip.title + ' · 视频讲解');
+          let previous = -1;
+          function sync(t) {
+            let i = cues.length - 1;
+            while (i > 0 && cues[i][0] > t + .02) i--;
+            if (previous !== i) showCue(previous = i);
+          }
+          sync(start);
+          const file = clip.key + '.mp4';
+          video.src = (bundled ? new URL(group + '/' + file, lessons).href : '/api/lessons/' + file) + '#t=' + (start || .01);
+          video.ontimeupdate = () => sync(video.currentTime);
+          video.onloadedmetadata = () => {
+            if (start) video.currentTime = Math.min(start,video.duration);
+          };
+          video.onerror = () => { caption.textContent = '视频暂时无法播放。'; };
+          media = {element:video,play:() => video.play().catch(() => {}),
+            seek(t) { start = t; video.currentTime = t; sync(t); },
+            time:() => video.ended ? 0 : video.currentTime,
+            destroy() {
+              video.ontimeupdate = video.onloadedmetadata = video.onerror = null;
+              video.pause();
+              video.removeAttribute('src');
+              video.load();
+            }};
+        }
+        slot.replaceChildren(media.element);
+        save = () => {
+          const time = media.time();
+          try { sessionStorage.setItem(key, String(time >= clip.duration ? 0 : time)); } catch {}
+        };
+        window.addEventListener('pagehide',save);
+        dispose = () => {
+          save();
+          window.removeEventListener('pagehide',save);
+          media.destroy();
+          dispose = () => {};
+        };
       }
-      picks.onchange = pick;
-      jump.onchange = () => {
-        video.currentTime = Number(jump.value);
-        video.play().catch(() => {});
-      };
-      video.ontimeupdate = () => {
-        let i = cues.length - 1;
-        while (i > 0 && cues[i][0] > video.currentTime + .02) i--;
-        jump.selectedIndex = i;
-        caption.textContent = cues[i][2];
-      };
-      video.onerror = () => {
-        if (video.hasAttribute('src') && video.isConnected) caption.textContent = '视频暂时无法播放。';
-      };
-      player.append(toolbar, video, jump, caption);
-      if (options.some(c => c.key === key)) picks.value = key;
-      pick();
+      picks.onchange = () => pick();
+      jump.onchange = () => { media.seek(Number(jump.value)); media.play(); };
+      player.append(toolbar, slot, jump, caption);
+      const requested = target.get('clip');
+      if (options.some(c => c.key === requested)) picks.value = requested;
+      else if (options.some(c => c.key === key)) picks.value = key;
+      pick(true);
       player.hidden = false;
     } catch { /* Text and diagrams remain usable when a lesson is unavailable. */ }
   }
@@ -106,7 +138,7 @@
     narrow.addEventListener('change',position);
     position();
   }
-  if (!atlas && !hits) {
+  if (!atlas) {
     const target = new URLSearchParams(location.search).get('from');
     const current = Array.from(document.querySelectorAll('.lesson-toc a')).find(a => a.hash === '#' + target);
     const shortcut = document.querySelector('.lesson-selected');
@@ -114,6 +146,12 @@
     const chapter = player?.dataset.lessonPlayer;
     const selected = current && target !== 'thread';
     if (chapter) selectLesson((selected ? 't-' + target : 'c-' + chapter) + '-' + (group + 1), chapter, true);
+    if (chapter && group && !selected) {
+      const back = document.querySelector('.lesson-return');
+      const url = new URL(back.href);
+      url.searchParams.set('group',group);
+      back.href = url;
+    }
     if (selected && shortcut) {
       current.setAttribute('aria-current', 'location');
       shortcut.href = current.hash;
@@ -127,7 +165,7 @@
     }
     return;
   }
-  const index = new URL((atlas || hits).dataset.index, location.href);
+  const index = new URL(atlas.dataset.index, location.href);
   const learning = new URL('.', index);
   const base = learning.pathname.replace(/\/learning\/$/, '');
   const el = (tag, text, style) => {
@@ -181,32 +219,6 @@
       return {...data, match};
     }).catch(error => { loading = null; throw error; });
     return loading;
-  }
-
-  if (hits) {
-    const search = document.querySelector('.site-search');
-    const field = document.getElementById('search-input');
-    let run = 0;
-    async function suggest() {
-      const id = ++run;
-      hits.hidden = true;
-      const q = field.value.trim();
-      if (!q || Array.from(search.querySelectorAll('select')).some(s => s.value)) return;
-      try {
-        const data = await load();
-        if (id !== run) return;
-        const results = data.match(q);
-        if (!results.length) return;
-        hits.replaceChildren(link('知识库', toPage({q})));
-        for (const n of results.slice(0, 3)) hits.append(link(n.title, toPage({[n.kind]: n.id})));
-        hits.hidden = false;
-      } catch { /* A missing optional index should never block post search. */ }
-    }
-    search.addEventListener('search-query', suggest);
-    field.addEventListener('input', suggest);
-    search.addEventListener('reset', () => requestAnimationFrame(suggest));
-    suggest();
-    return;
   }
 
   const $ = selector => atlas.querySelector(selector);
@@ -274,7 +286,7 @@
           info.append(title, el('p', terms[term].definition));
           const entry = terms[term];
           if (entry.examples?.length) {
-            info.append(link('公式与例子 · ' + entry.examples.join('、'), url + '#' + term));
+            info.append(link('公式与例子 · ' + entry.examples.join('、'), url + '?from=' + term + (pageQuery ? '&' + pageQuery : '') + '#' + term));
           }
         } else {
           if (note.question) info.append(el('p', note.question));
